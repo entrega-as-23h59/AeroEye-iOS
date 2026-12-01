@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A5E000333092C5EF0061B6A3 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = A5E000323092C5EF0061B6A3 /* WebRTC */; };
 		A5462ABA3092C5EF0061B6A3 /* AeroEyeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5462AB93092C5EF0061B6A3 /* AeroEyeApp.swift */; };
 		A5E000023092C5EF0061B6A3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000013092C5EF0061B6A3 /* Theme.swift */; };
 		A5E000043092C5EF0061B6A3 /* Machine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000033092C5EF0061B6A3 /* Machine.swift */; };
@@ -18,6 +19,11 @@
 		A5E000103092C5EF0061B6A3 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0000F3092C5EF0061B6A3 /* DashboardView.swift */; };
 		A5E000123092C5EF0061B6A3 /* DroneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000113092C5EF0061B6A3 /* DroneView.swift */; };
 		A5E000143092C5EF0061B6A3 /* ARModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000133092C5EF0061B6A3 /* ARModeView.swift */; };
+		A5E001023092C5EF0061B6A3 /* PanoramaCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E001013092C5EF0061B6A3 /* PanoramaCamera.swift */; };
+		A5E001043092C5EF0061B6A3 /* VideoFrameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E001033092C5EF0061B6A3 /* VideoFrameStore.swift */; };
+		A5E001063092C5EF0061B6A3 /* PanoramaVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E001053092C5EF0061B6A3 /* PanoramaVideoView.swift */; };
+		A5E001083092C5EF0061B6A3 /* LookJoystick.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E001073092C5EF0061B6A3 /* LookJoystick.swift */; };
+		A5E0010A3092C5EF0061B6A3 /* WHEPStreamController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E001093092C5EF0061B6A3 /* WHEPStreamController.swift */; };
 		A5462ABE3092C5F30061B6A3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5462ABD3092C5F30061B6A3 /* Assets.xcassets */; };
 		A5462AC13092C5F30061B6A3 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5462AC03092C5F30061B6A3 /* Preview Assets.xcassets */; };
 		A5462ACB3092C5F30061B6A3 /* AeroEyeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5462ACA3092C5F30061B6A3 /* AeroEyeTests.swift */; };
@@ -55,6 +61,12 @@
 		A5E0000F3092C5EF0061B6A3 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		A5E000113092C5EF0061B6A3 /* DroneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneView.swift; sourceTree = "<group>"; };
 		A5E000133092C5EF0061B6A3 /* ARModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARModeView.swift; sourceTree = "<group>"; };
+		A5E001013092C5EF0061B6A3 /* PanoramaCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanoramaCamera.swift; sourceTree = "<group>"; };
+		A5E001033092C5EF0061B6A3 /* VideoFrameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFrameStore.swift; sourceTree = "<group>"; };
+		A5E001053092C5EF0061B6A3 /* PanoramaVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanoramaVideoView.swift; sourceTree = "<group>"; };
+		A5E001073092C5EF0061B6A3 /* LookJoystick.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookJoystick.swift; sourceTree = "<group>"; };
+		A5E001093092C5EF0061B6A3 /* WHEPStreamController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WHEPStreamController.swift; sourceTree = "<group>"; };
+		A5E0010B3092C5EF0061B6A3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A5462ABD3092C5F30061B6A3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A5462AC03092C5F30061B6A3 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		A5462AC63092C5F30061B6A3 /* AeroEyeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AeroEyeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -69,6 +81,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A5E000333092C5EF0061B6A3 /* WebRTC in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -116,9 +129,11 @@
 				A5E000093092C5EF0061B6A3 /* RootView.swift */,
 				A5E000233092C5EF0061B6A3 /* Screens */,
 				A5E000223092C5EF0061B6A3 /* Components */,
+				A5E001003092C5EF0061B6A3 /* Streaming */,
 				A5E000213092C5EF0061B6A3 /* Models */,
 				A5E000203092C5EF0061B6A3 /* DesignSystem */,
 				A5462ABD3092C5F30061B6A3 /* Assets.xcassets */,
+				A5E0010B3092C5EF0061B6A3 /* Info.plist */,
 				A5462ABF3092C5F30061B6A3 /* Preview Content */,
 			);
 			path = AeroEye;
@@ -130,6 +145,18 @@
 				A5E000013092C5EF0061B6A3 /* Theme.swift */,
 			);
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		A5E001003092C5EF0061B6A3 /* Streaming */ = {
+			isa = PBXGroup;
+			children = (
+				A5E001013092C5EF0061B6A3 /* PanoramaCamera.swift */,
+				A5E001033092C5EF0061B6A3 /* VideoFrameStore.swift */,
+				A5E001053092C5EF0061B6A3 /* PanoramaVideoView.swift */,
+				A5E001073092C5EF0061B6A3 /* LookJoystick.swift */,
+				A5E001093092C5EF0061B6A3 /* WHEPStreamController.swift */,
+			);
+			path = Streaming;
 			sourceTree = "<group>";
 		};
 		A5E000213092C5EF0061B6A3 /* Models */ = {
@@ -202,6 +229,9 @@
 			dependencies = (
 			);
 			name = AeroEye;
+			packageProductDependencies = (
+				A5E000323092C5EF0061B6A3 /* WebRTC */,
+			);
 			productName = AeroEye;
 			productReference = A5462AB63092C5EF0061B6A3 /* AeroEye.app */;
 			productType = "com.apple.product-type.application";
@@ -274,6 +304,9 @@
 				Base,
 			);
 			mainGroup = A5462AAD3092C5EF0061B6A3;
+			packageReferences = (
+				A5E000313092C5EF0061B6A3 /* XCRemoteSwiftPackageReference "WebRTC" */,
+			);
 			productRefGroup = A5462AB73092C5EF0061B6A3 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -326,6 +359,11 @@
 				A5E000103092C5EF0061B6A3 /* DashboardView.swift in Sources */,
 				A5E000123092C5EF0061B6A3 /* DroneView.swift in Sources */,
 				A5E000143092C5EF0061B6A3 /* ARModeView.swift in Sources */,
+				A5E001023092C5EF0061B6A3 /* PanoramaCamera.swift in Sources */,
+				A5E001043092C5EF0061B6A3 /* VideoFrameStore.swift in Sources */,
+				A5E001063092C5EF0061B6A3 /* PanoramaVideoView.swift in Sources */,
+				A5E001083092C5EF0061B6A3 /* LookJoystick.swift in Sources */,
+				A5E0010A3092C5EF0061B6A3 /* WHEPStreamController.swift in Sources */,
 				A5462ABA3092C5EF0061B6A3 /* AeroEyeApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -487,14 +525,8 @@
 				DEVELOPMENT_ASSET_PATHS = "\"AeroEye/Preview Content\"";
 				DEVELOPMENT_TEAM = BKC4S8926U;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Aero Eye";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AeroEye/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.8;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -519,14 +551,8 @@
 				DEVELOPMENT_ASSET_PATHS = "\"AeroEye/Preview Content\"";
 				DEVELOPMENT_TEAM = BKC4S8926U;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Aero Eye";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AeroEye/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.8;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -653,6 +679,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A5E000313092C5EF0061B6A3 /* XCRemoteSwiftPackageReference "WebRTC" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stasel/WebRTC.git";
+			requirement = {
+				kind = exactVersion;
+				version = 112.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A5E000323092C5EF0061B6A3 /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A5E000313092C5EF0061B6A3 /* XCRemoteSwiftPackageReference "WebRTC" */;
+			productName = WebRTC;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A5462AAE3092C5EF0061B6A3 /* Project object */;
 }

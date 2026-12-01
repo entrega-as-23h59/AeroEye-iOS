@@ -29,7 +29,7 @@ struct MainTabView: View {
                     .allowsHitTesting(selection == .dashboard)
                     .accessibilityHidden(selection != .dashboard)
 
-                DroneView()
+                DroneView(isActive: selection == .drone)
                     .opacity(selection == .drone ? 1 : 0)
                     .allowsHitTesting(selection == .drone)
                     .accessibilityHidden(selection != .drone)
