@@ -29,7 +29,7 @@ struct MainTabView: View {
                     .allowsHitTesting(selection == .dashboard)
                     .accessibilityHidden(selection != .dashboard)
 
-                DroneView(isActive: selection == .drone)
+                DroneView(isActive: selection == .drone, onClose: closeDrone)
                     .opacity(selection == .drone ? 1 : 0)
                     .allowsHitTesting(selection == .drone)
                     .accessibilityHidden(selection != .drone)
@@ -42,7 +42,7 @@ struct MainTabView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if selection != .ar {
+            if selection != .ar && selection != .drone {
                 AeroTabBar(selection: $selection)
                     .transition(.move(edge: .bottom))
             }
@@ -52,6 +52,12 @@ struct MainTabView: View {
     }
 
     private func closeAR() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            selection = .dashboard
+        }
+    }
+
+    private func closeDrone() {
         withAnimation(.easeInOut(duration: 0.22)) {
             selection = .dashboard
         }
