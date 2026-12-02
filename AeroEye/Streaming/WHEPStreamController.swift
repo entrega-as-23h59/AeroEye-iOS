@@ -30,6 +30,40 @@ final class WHEPStreamController: NSObject, ObservableObject {
 
     static let defaultURLString = "http://aeroeye-video.redylab.dpdns.org/test/whep"
 
+    /// Normalizes an SDP body before handing it to WebRTC. RFC 4566 requires
+    /// CRLF line endings and iOS WebRTC's parser rejects a description whose
+    /// last line is not newline-terminated (it surfaces as
+    /// "SessionDescription is NULL"). Proxies/MediaMTX may return LF-only or a
+    /// trimmed body, so rebuild the line endings here.
+    static func normalizedSDP(_ sdp: String) -> String {
+        var text = sdp
+
+        // Strip a UTF-8 BOM if a proxy added one.
+        if text.hasPrefix("\u{FEFF}") {
+            text.removeFirst()
+        }
+
+        // Drop leading blank lines/whitespace.
+        while let first = text.first, first == " " || first == "\t" || first == "\r" || first == "\n" {
+            text.removeFirst()
+        }
+
+        // Normalize CRLF, CR and LF to CRLF.
+        text = text.replacingOccurrences(of: "\r\n", with: "\n")
+        text = text.replacingOccurrences(of: "\r", with: "\n")
+        text = text.replacingOccurrences(of: "\n", with: "\r\n")
+
+        // Collapse trailing blank lines and guarantee a final CRLF.
+        while text.hasSuffix("\r\n\r\n") {
+            text.removeLast(2)
+        }
+        if !text.hasSuffix("\r\n") {
+            text += "\r\n"
+        }
+
+        return text
+    }
+
     /// Normalizes a user-entered relay address into the MediaMTX WHEP endpoint
     /// exposed by `testing/video_server.ts` (path `/test/whep`). Accepts the
     /// bare host, the `/test` stream URL or the full endpoint.
@@ -301,16 +335,25 @@ final class WHEPStreamController: NSObject, ObservableObject {
         }
 
         guard let data = data,
-              let answer = String(data: data, encoding: .utf8)?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              !answer.isEmpty,
-              !answer.hasPrefix("<") else {
+              let rawAnswer = String(data: data, encoding: .utf8) else {
+            fail("The stream server sent an unreadable SDP answer.", attempt: attempt)
+            return
+        }
+
+        let preview = rawAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !preview.isEmpty, !preview.hasPrefix("<") else {
             fail("The stream server sent an invalid SDP answer.", attempt: attempt)
+            return
+        }
+        guard preview.hasPrefix("v=0") else {
+            fail("The stream server did not return SDP: \(String(preview.prefix(120)))",
+                 attempt: attempt)
             return
         }
 
         guard let peerConnection = peerConnection else { return }
 
+        let answer = Self.normalizedSDP(rawAnswer)
         let description = RTCSessionDescription(type: .answer, sdp: answer)
         peerConnection.setRemoteDescription(description) { [weak self] error in
             DispatchQueue.main.async {
