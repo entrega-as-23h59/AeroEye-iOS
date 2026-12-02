@@ -29,6 +29,7 @@ struct DroneView: View {
         .padding(.bottom, 10)
         .frame(maxWidth: 820, maxHeight: .infinity, alignment: .topLeading)
         .onAppear {
+            migrateLegacyStreamURL()
             if isActive {
                 stream.connect(to: streamURL)
             }
@@ -376,6 +377,26 @@ struct DroneView: View {
         let host = url.host ?? url.absoluteString
         let path = url.path
         return path.isEmpty || path == "/" ? host : host + path
+    }
+
+    /// Replaces stream URLs saved by older builds (socket relay or a bare
+    /// video-relay host) with the working WHEP endpoint.
+    private func migrateLegacyStreamURL() {
+        guard let url = URL(string: streamURL), let host = url.host else {
+            if streamURL.isEmpty {
+                streamURL = WHEPStreamController.defaultURLString
+            }
+            return
+        }
+
+        let path = url.path
+        let needsEndpointPath = path.isEmpty || path == "/" || path == "/test" || path == "/test/"
+        let isLegacyHost = host.caseInsensitiveCompare("aeroeye-socket.redylab.dpdns.org") == .orderedSame
+        let isVideoHost = host.caseInsensitiveCompare("aeroeye-video.redylab.dpdns.org") == .orderedSame
+
+        if isLegacyHost || (isVideoHost && needsEndpointPath) {
+            streamURL = WHEPStreamController.defaultURLString
+        }
     }
 }
 

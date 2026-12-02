@@ -28,7 +28,38 @@ enum StreamStatus: Equatable {
 
 final class WHEPStreamController: NSObject, ObservableObject {
 
-    static let defaultURLString = "http://aeroeye-socket.redylab.dpdns.org/test/whep"
+    static let defaultURLString = "http://aeroeye-video.redylab.dpdns.org/test/whep"
+
+    /// Normalizes a user-entered relay address into the MediaMTX WHEP endpoint
+    /// exposed by `testing/video_server.ts` (path `/test/whep`). Accepts the
+    /// bare host, the `/test` stream URL or the full endpoint.
+    static func endpointURL(from url: URL) -> URL? {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let host = components.host, !host.isEmpty else {
+            return nil
+        }
+
+        // Old builds pointed at the socket relay; the video relay is separate.
+        if host.caseInsensitiveCompare("aeroeye-socket.redylab.dpdns.org") == .orderedSame {
+            components.host = "aeroeye-video.redylab.dpdns.org"
+        }
+
+        let relayHosts = [
+            "aeroeye-video.redylab.dpdns.org",
+            "127.0.0.1",
+            "localhost"
+        ]
+        let isRelay = relayHosts.contains {
+            components.host?.caseInsensitiveCompare($0) == .orderedSame
+        }
+
+        let path = components.path
+        if isRelay && (path.isEmpty || path == "/" || path == "/test" || path == "/test/") {
+            components.path = "/test/whep"
+        }
+
+        return components.url
+    }
 
     @Published private(set) var status: StreamStatus = .idle
     @Published private(set) var hasVideo = false
@@ -74,10 +105,11 @@ final class WHEPStreamController: NSObject, ObservableObject {
 
     func connect(to urlString: String) {
         let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: trimmed),
-              let scheme = url.scheme?.lowercased(),
+        guard let parsed = URL(string: trimmed),
+              let scheme = parsed.scheme?.lowercased(),
               scheme == "http" || scheme == "https",
-              url.host?.isEmpty == false else {
+              parsed.host?.isEmpty == false,
+              let url = Self.endpointURL(from: parsed) else {
             status = .failed("Enter a valid http or https WHEP stream URL.")
             return
         }
