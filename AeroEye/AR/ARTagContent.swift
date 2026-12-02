@@ -65,8 +65,8 @@ enum ARTagContent {
     /// so every stroke is actually visible in the camera view.
     private static let annotationTargetExtent: Float = 0.6
 
-    /// Builds the complete node for one tag: a small tag outline, the decoded
-    /// annotation drawing and a floating label.
+    /// Builds the node for one tag: the tag detection square plus the decoded
+    /// annotation drawing (no floating text label).
     static func makeTagNode(
         id: Int,
         annotations: [Annotation],
@@ -77,7 +77,6 @@ enum ARTagContent {
 
         root.addChildNode(makeTagOutline(tagSize: tagSize))
         root.addChildNode(makeDrawingNode(annotations: annotations))
-        root.addChildNode(makeLabelNode(id: id, tagSize: tagSize))
 
         return root
     }
@@ -171,24 +170,6 @@ enum ARTagContent {
         }
 
         return container
-    }
-
-    private static func makeLabelNode(id: Int, tagSize: Double) -> SCNNode {
-        let text = SCNText(string: "APRILTAG \(id)", extrusionDepth: 0.0015)
-        text.font = UIFont.systemFont(ofSize: 0.12, weight: .semibold)
-        text.flatness = 0.1
-        text.firstMaterial?.diffuse.contents = UIColor.white
-        text.firstMaterial?.lightingModel = .constant
-
-        let node = SCNNode(geometry: text)
-        node.scale = SCNVector3(0.55, 0.55, 0.55)
-        node.position = SCNVector3(0, Float(tagSize / 2) + 0.055, 0.01)
-
-        let billboard = SCNBillboardConstraint()
-        billboard.freeAxes = .Y
-        node.constraints = [billboard]
-
-        return node
     }
 
     private static func makeTube(
