@@ -34,17 +34,27 @@ struct MainTabView: View {
                     .allowsHitTesting(selection == .drone)
                     .accessibilityHidden(selection != .drone)
 
-                ARModeView()
-                    .opacity(selection == .ar ? 1 : 0)
-                    .allowsHitTesting(selection == .ar)
-                    .accessibilityHidden(selection != .ar)
+                if selection == .ar {
+                    ARModeView(onClose: closeAR)
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            AeroTabBar(selection: $selection)
+            if selection != .ar {
+                AeroTabBar(selection: $selection)
+                    .transition(.move(edge: .bottom))
+            }
         }
         .background(AeroTheme.canvas.ignoresSafeArea())
         .animation(.easeInOut(duration: 0.2), value: selection)
+    }
+
+    private func closeAR() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            selection = .dashboard
+        }
     }
 }
 

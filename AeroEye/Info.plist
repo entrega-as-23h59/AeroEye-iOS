@@ -29,6 +29,8 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>AeroEye uses the camera to detect AprilTags and anchor AR annotations to them.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>AeroEye connects to the drone video relay, including relays hosted on your local network.</string>
 	<key>UIApplicationSceneManifest</key>

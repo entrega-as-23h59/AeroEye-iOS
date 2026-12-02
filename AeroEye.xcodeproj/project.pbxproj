@@ -29,6 +29,12 @@
 		A5462ACB3092C5F30061B6A3 /* AeroEyeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5462ACA3092C5F30061B6A3 /* AeroEyeTests.swift */; };
 		A5462AD53092C5F30061B6A3 /* AeroEyeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5462AD43092C5F30061B6A3 /* AeroEyeUITests.swift */; };
 		A5462AD73092C5F30061B6A3 /* AeroEyeUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5462AD63092C5F30061B6A3 /* AeroEyeUITestsLaunchTests.swift */; };
+		A5E0A0143092C5EF0061B6A3 /* ARTagContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0A0113092C5EF0061B6A3 /* ARTagContent.swift */; };
+		A5E0A0153092C5EF0061B6A3 /* ARTagSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0A0123092C5EF0061B6A3 /* ARTagSessionController.swift */; };
+		A5E0A0163092C5EF0061B6A3 /* ARTagSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0A0133092C5EF0061B6A3 /* ARTagSceneView.swift */; };
+		A5E0B0133092C5EF0061B6A3 /* AprilTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0B0113092C5EF0061B6A3 /* AprilTag.swift */; };
+		A5E0B0143092C5EF0061B6A3 /* AprilTagLibrary.c in Sources */ = {isa = PBXBuildFile; fileRef = A5E0B0123092C5EF0061B6A3 /* AprilTagLibrary.c */; };
+		A5E0A0223092C5EF0061B6A3 /* example.json in Resources */ = {isa = PBXBuildFile; fileRef = A5E0A0213092C5EF0061B6A3 /* example.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -74,6 +80,12 @@
 		A5462AD03092C5F30061B6A3 /* AeroEyeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AeroEyeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A5462AD43092C5F30061B6A3 /* AeroEyeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AeroEyeUITests.swift; sourceTree = "<group>"; };
 		A5462AD63092C5F30061B6A3 /* AeroEyeUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AeroEyeUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		A5E0A0113092C5EF0061B6A3 /* ARTagContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARTagContent.swift; sourceTree = "<group>"; };
+		A5E0A0123092C5EF0061B6A3 /* ARTagSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARTagSessionController.swift; sourceTree = "<group>"; };
+		A5E0A0133092C5EF0061B6A3 /* ARTagSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARTagSceneView.swift; sourceTree = "<group>"; };
+		A5E0A0213092C5EF0061B6A3 /* example.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = example.json; sourceTree = "<group>"; };
+		A5E0B0113092C5EF0061B6A3 /* AprilTag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AprilTag.swift; sourceTree = "<group>"; };
+		A5E0B0123092C5EF0061B6A3 /* AprilTagLibrary.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = AprilTagLibrary.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +144,9 @@
 				A5E001003092C5EF0061B6A3 /* Streaming */,
 				A5E000213092C5EF0061B6A3 /* Models */,
 				A5E000203092C5EF0061B6A3 /* DesignSystem */,
+				A5E0B0103092C5EF0061B6A3 /* AprilTag */,
+				A5E0A0103092C5EF0061B6A3 /* AR */,
+				A5E0A0203092C5EF0061B6A3 /* Resources */,
 				A5462ABD3092C5F30061B6A3 /* Assets.xcassets */,
 				A5E0010B3092C5EF0061B6A3 /* Info.plist */,
 				A5462ABF3092C5F30061B6A3 /* Preview Content */,
@@ -186,6 +201,33 @@
 				A5E000133092C5EF0061B6A3 /* ARModeView.swift */,
 			);
 			path = Screens;
+			sourceTree = "<group>";
+		};
+		A5E0A0103092C5EF0061B6A3 /* AR */ = {
+			isa = PBXGroup;
+			children = (
+				A5E0A0113092C5EF0061B6A3 /* ARTagContent.swift */,
+				A5E0A0123092C5EF0061B6A3 /* ARTagSessionController.swift */,
+				A5E0A0133092C5EF0061B6A3 /* ARTagSceneView.swift */,
+			);
+			path = AR;
+			sourceTree = "<group>";
+		};
+		A5E0B0103092C5EF0061B6A3 /* AprilTag */ = {
+			isa = PBXGroup;
+			children = (
+				A5E0B0113092C5EF0061B6A3 /* AprilTag.swift */,
+				A5E0B0123092C5EF0061B6A3 /* AprilTagLibrary.c */,
+			);
+			path = AprilTag;
+			sourceTree = "<group>";
+		};
+		A5E0A0203092C5EF0061B6A3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A5E0A0213092C5EF0061B6A3 /* example.json */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		A5462ABF3092C5F30061B6A3 /* Preview Content */ = {
@@ -325,6 +367,7 @@
 			files = (
 				A5462AC13092C5F30061B6A3 /* Preview Assets.xcassets in Resources */,
 				A5462ABE3092C5F30061B6A3 /* Assets.xcassets in Resources */,
+				A5E0A0223092C5EF0061B6A3 /* example.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -359,6 +402,11 @@
 				A5E000103092C5EF0061B6A3 /* DashboardView.swift in Sources */,
 				A5E000123092C5EF0061B6A3 /* DroneView.swift in Sources */,
 				A5E000143092C5EF0061B6A3 /* ARModeView.swift in Sources */,
+				A5E0A0143092C5EF0061B6A3 /* ARTagContent.swift in Sources */,
+				A5E0A0153092C5EF0061B6A3 /* ARTagSessionController.swift in Sources */,
+				A5E0A0163092C5EF0061B6A3 /* ARTagSceneView.swift in Sources */,
+				A5E0B0133092C5EF0061B6A3 /* AprilTag.swift in Sources */,
+				A5E0B0143092C5EF0061B6A3 /* AprilTagLibrary.c in Sources */,
 				A5E001023092C5EF0061B6A3 /* PanoramaCamera.swift in Sources */,
 				A5E001043092C5EF0061B6A3 /* VideoFrameStore.swift in Sources */,
 				A5E001063092C5EF0061B6A3 /* PanoramaVideoView.swift in Sources */,
@@ -526,7 +574,13 @@
 				DEVELOPMENT_TEAM = BKC4S8926U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/AeroEye/AprilTag/include",
+					"$(SRCROOT)/AeroEye/AprilTag/include/common",
+				);
 				INFOPLIST_FILE = AeroEye/Info.plist;
+				SWIFT_OBJC_BRIDGING_HEADER = AeroEye/AprilTag/AprilTagBridge.h;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.8;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -552,7 +606,13 @@
 				DEVELOPMENT_TEAM = BKC4S8926U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/AeroEye/AprilTag/include",
+					"$(SRCROOT)/AeroEye/AprilTag/include/common",
+				);
 				INFOPLIST_FILE = AeroEye/Info.plist;
+				SWIFT_OBJC_BRIDGING_HEADER = AeroEye/AprilTag/AprilTagBridge.h;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.8;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
