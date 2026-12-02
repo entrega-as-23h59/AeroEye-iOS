@@ -38,8 +38,19 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
 
     private var detector: Detector?
     private var detectorFailed = false
-    private var lastDetectionTime: CFTimeInterval = 0
     private var hasStarted = false
+
+    /// Guards the detection throttle. ARKit hands us a pixel buffer that it owns,
+    /// so we must never queue more than one detection at a time: if a detection
+    /// is still running we drop the new frame instead of piling up work (and
+    /// holding every buffer in ARKit's pool, which stalls the camera feed).
+    private let detectionLock = NSLock()
+    private var isDetectionInFlight = false
+    private var lastDetectionTime: CFTimeInterval = 0
+
+    /// Minimum time between detection attempts. Detection runs off the main
+    /// thread, so a lower rate keeps the camera smooth while still feeling live.
+    private let detectionInterval: CFTimeInterval = 0.2
 
     private var annotationsByTag: [Int: [ARTagContent.Annotation]] = [:]
     private var tagNodes: [Int: SCNNode] = [:]
@@ -106,9 +117,12 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
 
     private func configureScene() {
         sceneView.scene = SCNScene()
-        sceneView.automaticallyUpdatesLighting = true
-        sceneView.autoenablesDefaultLighting = true
-        sceneView.antialiasingMode = .multisampling2X
+        // The annotation geometry uses constant lighting, so ARKit's lighting
+        // estimation and a default light are pure overhead here.
+        sceneView.automaticallyUpdatesLighting = false
+        sceneView.autoenablesDefaultLighting = false
+        sceneView.antialiasingMode = .none
+        sceneView.preferredFramesPerSecond = 30
         sceneView.session.delegate = self
     }
 
@@ -118,8 +132,11 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
         permissionDenied = false
 
         let configuration = ARWorldTrackingConfiguration()
-        configuration.planeDetection = [.horizontal, .vertical]
-        configuration.environmentTexturing = .automatic
+        // Tag detection does not need plane detection or environment texturing;
+        // both add significant per-frame work and were contributing to the lag.
+        configuration.planeDetection = []
+        configuration.environmentTexturing = .none
+        configuration.frameSemantics = []
 
         sceneView.session.run(
             configuration,
@@ -131,20 +148,39 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
         let now = CACurrentMediaTime()
-        guard now - lastDetectionTime >= 0.1 else { return }
-        lastDetectionTime = now
+
+        detectionLock.lock()
+        let canStart = !isDetectionInFlight && (now - lastDetectionTime >= detectionInterval)
+        if canStart {
+            isDetectionInFlight = true
+            lastDetectionTime = now
+        }
+        detectionLock.unlock()
+
+        // A detection is still running (or the throttle window has not elapsed).
+        // Dropping this frame is far cheaper than queueing it behind the current
+        // detection and risking a backlog of locked camera buffers.
+        guard canStart else { return }
 
         let pixelBuffer = frame.capturedImage
         let intrinsics = frame.camera.intrinsics
         let cameraTransform = frame.camera.transform
 
         detectionQueue.async { [weak self] in
-            self?.detect(
+            guard let self else { return }
+            defer { self.clearDetectionInFlight() }
+            self.detect(
                 pixelBuffer: pixelBuffer,
                 intrinsics: intrinsics,
                 cameraTransform: cameraTransform
             )
         }
+    }
+
+    private func clearDetectionInFlight() {
+        detectionLock.lock()
+        isDetectionInFlight = false
+        detectionLock.unlock()
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
@@ -231,8 +267,10 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
 
         do {
             let created = try Detector(families: [.tagStandard41h12])
-            created.threadCount = max(1, ProcessInfo.processInfo.activeProcessorCount - 1)
-            created.quadDecimate = 1.5
+            // Leave most of the CPU to ARKit / the camera pipeline. Two worker
+            // threads are plenty for a single family and keep the feed smooth.
+            created.threadCount = min(2, max(1, ProcessInfo.processInfo.activeProcessorCount - 2))
+            created.quadDecimate = 2.0
             created.refineEdges = true
             created.decodeSharpening = 0.25
             detector = created
@@ -259,11 +297,10 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
             otherNode.isHidden = true
         }
 
-        SCNTransaction.begin()
-        SCNTransaction.animationDuration = 0.08
+        // Update the pose directly. Animating every detection kept the scene
+        // continuously redrawing, which competed with the camera for frame time.
         node.simdTransform = transform
         node.isHidden = false
-        SCNTransaction.commit()
 
         if detectedTagId != id {
             detectedTagId = id
