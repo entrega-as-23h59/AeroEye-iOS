@@ -59,6 +59,12 @@ enum ARTagContent {
 
     // MARK: - Scene graph
 
+    /// The JSON points are stored in the capture device's frame, not centred on
+    /// the tag (they span several metres). For testing we re-centre the whole
+    /// drawing on the detected tag and shrink it to this maximum size (metres)
+    /// so every stroke is actually visible in the camera view.
+    private static let annotationTargetExtent: Float = 0.6
+
     /// Builds the complete node for one tag: a small tag outline, the decoded
     /// annotation drawing and a floating label.
     static func makeTagNode(
@@ -80,12 +86,23 @@ enum ARTagContent {
         let container = SCNNode()
         container.name = "Annotations"
 
+        var minPoint = simd_float3(repeating: .greatestFiniteMagnitude)
+        var maxPoint = simd_float3(repeating: -.greatestFiniteMagnitude)
+        var pointCount = 0
+
         for annotation in annotations {
             let color = UIColor(hexRGBA: annotation.colorHex) ?? .systemRed
             let radius = max(CGFloat(annotation.width) / 2, 0.002)
             let points = annotation.localPoints.map(\.sceneVector)
 
             guard !points.isEmpty else { continue }
+
+            for point in points {
+                let vector = simd_float3(point.x, point.y, point.z)
+                minPoint = simd_min(minPoint, vector)
+                maxPoint = simd_max(maxPoint, vector)
+                pointCount += 1
+            }
 
             if points.count == 1 {
                 let sphere = SCNSphere(radius: radius * 1.4)
@@ -108,6 +125,22 @@ enum ARTagContent {
                 }
             }
         }
+
+        guard pointCount > 0 else { return container }
+
+        // Move the drawing's bounding-box centre onto the tag and scale the
+        // whole thing down so it fits in a compact block around the marker.
+        let center = (minPoint + maxPoint) / 2
+        let extent = maxPoint - minPoint
+        let largestExtent = max(extent.x, max(extent.y, extent.z))
+        let scale = largestExtent > 0.0001 ? annotationTargetExtent / largestExtent : 1
+
+        container.scale = SCNVector3(scale, scale, scale)
+        container.position = SCNVector3(
+            -center.x * scale,
+            -center.y * scale,
+            -center.z * scale
+        )
 
         return container
     }
