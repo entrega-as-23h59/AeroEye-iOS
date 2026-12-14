@@ -2,9 +2,6 @@
 //  ARModeView.swift
 //  AeroEye
 //
-//  Full-screen AR experience: detects tagStandard41h12 AprilTags from the live
-//  camera feed and anchors the decoded example.json annotations to the tag.
-//
 
 import SwiftUI
 import UIKit
@@ -16,196 +13,135 @@ struct ARModeView: View {
 
     var body: some View {
         ZStack {
-            ARTagSceneView(controller: controller)
-                .ignoresSafeArea()
+            ARTagSceneView(controller: controller).ignoresSafeArea()
 
             readabilityGradients
 
             VStack(spacing: 0) {
                 topBar
-
-                if controller.isTagVisible, let tagId = controller.detectedTagId {
-                    detectionBanner(tagId: tagId)
-                        .padding(.top, 12)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
-
                 Spacer(minLength: 0)
-
-                if controller.permissionDenied || !controller.isSupported {
-                    unavailablePanel
-                } else {
-                    statusPill
-                }
+                statusAndControls
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
-            .padding(.bottom, 14)
+            .padding(.bottom, 10)
+
+            if controller.isTagVisible, let tagId = controller.detectedTagId {
+                detectionBanner(tagId: tagId)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+
+            if controller.permissionDenied || !controller.isSupported {
+                unavailableOverlay
+            }
         }
         .background(Color.black)
-        .animation(.easeInOut(duration: 0.24), value: controller.isTagVisible)
         .statusBar(hidden: true)
         .onAppear { controller.start() }
         .onDisappear { controller.pause() }
     }
 
-    // MARK: - Chrome
-
     private var readabilityGradients: some View {
         VStack(spacing: 0) {
-            LinearGradient(
-                colors: [Color.black.opacity(0.45), .clear],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 150)
-
+            LinearGradient(colors: [Color.black.opacity(0.5), Color.clear],
+                           startPoint: .top, endPoint: .center).frame(height: 140)
             Spacer(minLength: 0)
-
-            LinearGradient(
-                colors: [.clear, Color.black.opacity(0.45)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 170)
+            LinearGradient(colors: [Color.clear, Color.black.opacity(0.5)],
+                           startPoint: .center, endPoint: .bottom).frame(height: 160)
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
+        .ignoresSafeArea().allowsHitTesting(false)
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(width: 42, height: 42)
-                    .background(Circle().fill(Color.black.opacity(0.5)))
-                    .overlay(Circle().stroke(Color.white.opacity(0.16), lineWidth: 0.5))
-            }
-            .buttonStyle(PlainButtonStyle())
-            .accessibilityLabel("Close AR")
+                Circle().fill(Color.black.opacity(0.45))
+                    .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
+                    .frame(width: 40, height: 40)
+                    .overlay(Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundColor(.white))
+            }.buttonStyle(PlainButtonStyle()).accessibilityLabel("Close AR scan")
 
-            Spacer(minLength: 0)
+            Spacer()
 
             VStack(spacing: 2) {
-                Text("AR MODE")
-                    .font(.system(size: 10.5, weight: .bold))
-                    .tracking(1.4)
-
-                Text("tagStandard41h12")
-                    .font(.system(size: 11, weight: .medium))
-                    .opacity(0.75)
+                Text("AR MODE").font(.system(size: 10, weight: .bold)).tracking(1.5).foregroundColor(.white)
+                Text("tagStandard41h12").font(.system(size: 10.5, weight: .medium)).foregroundColor(.white.opacity(0.6))
             }
-            .foregroundColor(.white)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 12).padding(.vertical, 7)
             .background(Capsule().fill(Color.black.opacity(0.5)))
-            .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 0.5))
+            .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
 
-            Spacer(minLength: 0)
+            Spacer()
+            Color.clear.frame(width: 40, height: 40)
+        }
+    }
 
-            Color.clear
-                .frame(width: 42, height: 42)
+    private var statusAndControls: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: controller.isTagVisible ? "viewfinder.circle.fill" : "viewfinder")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(controller.isTagVisible ? Color(hex: 0x34D399) : Color.white.opacity(0.7))
+                Text(controller.statusText).font(.system(size: 12, weight: .medium)).foregroundColor(.white).lineLimit(2)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(Capsule().fill(Color.black.opacity(0.5)))
+            .overlay(Capsule().stroke(Color.white.opacity(0.1), lineWidth: 0.5))
+
+            Spacer()
+
+            Text("VISION").font(.system(size: 9.5, weight: .bold)).tracking(1)
+                .foregroundColor(Color.white.opacity(0.45))
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .background(Capsule().fill(Color.white.opacity(0.06)))
         }
     }
 
     private func detectionBanner(tagId: Int) -> some View {
-        HStack(spacing: 11) {
+        HStack(spacing: 10) {
             ZStack {
-                Circle()
-                    .fill(AeroTheme.success.opacity(0.22))
-                    .frame(width: 30, height: 30)
-
-                Circle()
-                    .fill(AeroTheme.success)
-                    .frame(width: 9, height: 9)
+                Circle().fill(Color(hex: 0x34D399).opacity(0.15)).frame(width: 30, height: 30)
+                Circle().fill(Color(hex: 0x34D399)).frame(width: 8, height: 8)
+                    .overlay(Circle().fill(Color(hex: 0x34D399).opacity(0.3)).frame(width: 30, height: 30)
+                        .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: false), value: tagId))
             }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("APRILTAG DETECTED")
-                    .font(.system(size: 10, weight: .bold))
-                    .tracking(1.1)
-                    .foregroundColor(AeroTheme.success)
-
-                Text("ID \(tagId) · annotations anchored to the tag")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.white)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("APRILTAG DETECTED").font(.system(size: 9.5, weight: .bold)).tracking(1).foregroundColor(Color(hex: 0x34D399))
+                Text("ID \(tagId) · annotations anchored").font(.system(size: 12.5, weight: .semibold)).foregroundColor(.white)
             }
-
-            Spacer(minLength: 0)
+            Spacer()
         }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .fill(Color.black.opacity(0.62))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .stroke(AeroTheme.success.opacity(0.55), lineWidth: 1)
-        )
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.6)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color(hex: 0x34D399).opacity(0.35), lineWidth: 0.75))
+        .padding(.bottom, 60)
     }
 
-    private var statusPill: some View {
-        HStack(spacing: 9) {
-            Image(systemName: controller.isTagVisible ? "viewfinder.circle.fill" : "viewfinder")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(controller.isTagVisible ? AeroTheme.success : .white.opacity(0.8))
-
-            Text(controller.statusText)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.white)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 11)
-        .background(Capsule().fill(Color.black.opacity(0.58)))
-        .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
-    }
-
-    private var unavailablePanel: some View {
+    private var unavailableOverlay: some View {
         VStack(spacing: 12) {
-            Image(systemName: controller.permissionDenied ? "camera.fill" : "arkit")
-                .font(.system(size: 30, weight: .light))
-                .foregroundColor(.white)
-
-            Text(controller.permissionDenied ? "Camera access needed" : "AR unavailable")
-                .font(.system(size: 17, weight: .bold))
-                .foregroundColor(.white)
-
-            Text(controller.statusText)
-                .font(.system(size: 13))
-                .foregroundColor(.white.opacity(0.78))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if controller.permissionDenied {
-                Button(action: openSettings) {
-                    Text("Open Settings")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(AeroTheme.navyDeep)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.white))
+            Spacer(minLength: 0)
+            VStack(spacing: 12) {
+                Image(systemName: controller.permissionDenied ? "camera.fill" : "arkit")
+                    .font(.system(size: 36, weight: .light)).foregroundColor(.white)
+                Text(controller.permissionDenied ? "Camera access needed" : "AR unavailable")
+                    .font(.system(size: 17, weight: .bold)).foregroundColor(.white)
+                Text(controller.statusText).font(.system(size: 13)).foregroundColor(.white.opacity(0.7))
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                if controller.permissionDenied {
+                    Button(action: openSettings) {
+                        Text("Open Settings").font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(Color(hex: 0x0A1633))
+                            .padding(.horizontal, 18).padding(.vertical, 9)
+                            .background(Capsule().fill(Color.white))
+                    }.buttonStyle(PlainButtonStyle()).padding(.top, 4)
                 }
-                .buttonStyle(PlainButtonStyle())
-                .padding(.top, 2)
             }
+            .padding(.horizontal, 22).padding(.vertical, 22)
+            .frame(maxWidth: 340)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.black.opacity(0.75)))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 0.5))
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 22)
-        .frame(maxWidth: 360)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.black.opacity(0.72))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(Color.white.opacity(0.14), lineWidth: 0.5)
-        )
-        .padding(.bottom, 6)
+        .padding(.bottom, 40)
     }
 
     private func openSettings() {
@@ -215,7 +151,5 @@ struct ARModeView: View {
 }
 
 struct ARModeView_Previews: PreviewProvider {
-    static var previews: some View {
-        ARModeView()
-    }
+    static var previews: some View { ARModeView() }
 }

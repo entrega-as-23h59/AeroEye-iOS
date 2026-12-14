@@ -10,431 +10,335 @@ struct DashboardView: View {
 
     @State private var query = ""
     @State private var showSignOut = false
+    @State private var expandedMachineId: String?
 
     private var filteredMachines: [Machine] {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-
-        guard !search.isEmpty else {
-            return SampleData.machines
-        }
-
-        return SampleData.machines.filter { machine in
-            machine.name.lowercased().contains(search)
-                || machine.id.lowercased().contains(search)
-                || machine.status.label.lowercased().contains(search)
+        guard !search.isEmpty else { return SampleData.machines }
+        return SampleData.machines.filter { m in
+            m.name.lowercased().contains(search) ||
+            m.id.lowercased().contains(search) ||
+            m.status.label.lowercased().contains(search)
         }
     }
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 24) {
                     header
-                    searchField
+                    searchBar
                     statsRow
-                    machineSection
-                    footerNote
+                    machinesSection
+                        .padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, 28)
-                .frame(maxWidth: 720)
+                .padding(.top, 12)
+                .padding(.bottom, 32)
                 .frame(width: proxy.size.width)
             }
-            .background(AeroTheme.canvas)
         }
-        .confirmationDialog(
-            "Sign out of AeroEye?",
-            isPresented: $showSignOut,
-            titleVisibility: .visible
-        ) {
-            Button("Sign Out", role: .destructive) {
-                onSignOut()
-            }
-
+        .alert("Sign out?", isPresented: $showSignOut) {
+            Button("Sign Out", role: .destructive) { onSignOut() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("You can sign back in with any email and password.")
+            Text("You can sign back in with any credentials.")
         }
     }
 
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("AEROEYE · FLEET MONITOR")
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .tracking(1.2)
-                    .foregroundColor(AeroTheme.navy.opacity(0.55))
-
-                Text("Machine Monitor")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(AeroTheme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-
-                Text("\(SampleData.sectorName) · Updated just now")
-                    .font(.system(size: 13))
-                    .foregroundColor(AeroTheme.secondary)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("FLEET MONITOR")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(Color(hex: 0x475569))
+                    .tracking(1.5)
+                Text("Overview")
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .foregroundColor(Color(hex: 0xF1F5F9))
+                    .lineLimit(1).minimumScaleFactor(0.85)
+                Text(SampleData.sectorName + " · Live")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(Color(hex: 0x64748B))
             }
-
-            Spacer(minLength: 8)
-
-            Button {
-                showSignOut = true
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(AeroTheme.surface)
-
-                    Circle()
-                        .stroke(AeroTheme.hairline, lineWidth: 1)
-
-                    Text("RA")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(AeroTheme.navy)
-                }
-                .frame(width: 42, height: 42)
-                .overlay(
-                    Circle()
-                        .fill(AeroTheme.success)
-                        .frame(width: 10, height: 10)
-                        .overlay(
-                            Circle()
-                                .stroke(AeroTheme.surface, lineWidth: 2)
-                        )
-                        .offset(x: 1, y: 1),
-                    alignment: .bottomTrailing
-                )
-                .shadow(color: AeroTheme.navy.opacity(0.08), radius: 8, x: 0, y: 3)
-            }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityLabel("Account menu")
-        }
+            Spacer()
+            signOutButton
+        }.padding(.bottom, 4)
     }
 
-    // MARK: - Search
+    private var signOutButton: some View {
+        Button { showSignOut = true } label: {
+            ZStack {
+                Circle().fill(Color.white.opacity(0.08)).frame(width: 40, height: 40)
+                Image(systemName: "rectangle.portrait.and.arrow.right")
+                    .font(.system(size: 16, weight: .medium)).foregroundColor(Color(hex: 0x64748B))
+            }
+            .overlay(Circle().stroke(Color.white.opacity(0.1), lineWidth: 0.75))
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
 
-    private var searchField: some View {
+    // MARK: - Search bar
+
+    private var searchBar: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
-                .foregroundColor(AeroTheme.tertiary)
-
-            TextField("Search machines or IDs", text: $query)
-                .font(.system(size: 15))
-                .foregroundColor(AeroTheme.ink)
-                .accentColor(AeroTheme.navy)
+                .font(.system(size: 14, weight: .medium)).foregroundColor(Color(hex: 0x475569))
+            TextField("Search machines…", text: $query)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(Color(hex: 0xF1F5F9))
+                .accentColor(Color(hex: 0x38BDF8))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)
                 .submitLabel(.search)
-
             if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
+                Button { query = "" } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15))
-                        .foregroundColor(AeroTheme.tertiary)
+                        .font(.system(size: 14)).foregroundColor(Color(hex: 0x64748B))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PlainButtonStyle())
-                .accessibilityLabel("Clear search")
             }
         }
-        .padding(.horizontal, 15)
-        .frame(height: 46)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(AeroTheme.surface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(AeroTheme.hairline, lineWidth: 1)
-        )
-        .shadow(color: AeroTheme.navy.opacity(0.03), radius: 10, x: 0, y: 4)
+        .padding(.horizontal, 14).frame(height: 42)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .stroke(Color.white.opacity(0.1), lineWidth: 0.75))
     }
 
-    // MARK: - Statistics
+    // MARK: - Stats row (horizontal pills)
 
     private var statsRow: some View {
-        HStack(spacing: 10) {
-            StatTile(
-                label: "Total machines",
-                value: "\(SampleData.totalMachines)",
-                tint: AeroTheme.navy
-            )
-
-            StatTile(
-                label: "Active alerts",
-                value: "\(SampleData.activeAlerts)",
-                tint: AeroTheme.warning
-            )
-
-            StatTile(
-                label: "Uptime",
-                value: SampleData.uptime,
-                tint: AeroTheme.success
-            )
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                statPill(icon: "cpu", label: "Total", value: "\(SampleData.totalMachines)",
+                         tint: Color(hex: 0x38BDF8))
+                statPill(icon: "exclamationmark.triangle.fill", label: "Alerts",
+                         value: "\(SampleData.activeAlerts)", tint: Color(hex: 0xFBBF24))
+                statPill(icon: "checkmark.circle.fill", label: "Uptime",
+                         value: SampleData.uptime, tint: Color(hex: 0x34D399))
+            }
+            .padding(.horizontal, 2).padding(.top, 4)
         }
     }
 
-    // MARK: - Machine list
-
-    private var machineSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Machines")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(AeroTheme.ink)
-
-                Spacer()
-
-                Text(resultSummary)
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundColor(AeroTheme.secondary)
+    private func statPill(icon: String, label: String, value: String, tint: Color) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 12, weight: .medium)).foregroundColor(tint).frame(width: 14)
+                Text(label).font(.system(size: 11, weight: .medium)).foregroundColor(Color(hex: 0x64748B)).lineLimit(1)
             }
+            Text(value).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundColor(Color(hex: 0xF1F5F9)).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .frame(minHeight: 72)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.hex(0x101528))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(tint.opacity(0.15), lineWidth: 0.75))
+        )
+    }
 
-            if filteredMachines.isEmpty {
-                emptyState
-            } else {
+    // MARK: - Machines section
+
+    private var machinesSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Machines").font(.system(size: 17, weight: .semibold)).foregroundColor(Color(hex: 0xF1F5F9))
+                Spacer()
+                Text(machineCountText)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(Color(hex: 0x475569))
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Capsule().fill(Color.white.opacity(0.06)))
+            }
+            if filteredMachines.isEmpty { emptyState }
+            else {
                 LazyVStack(spacing: 12) {
-                    ForEach(filteredMachines) { machine in
-                        MachineCard(machine: machine)
-                    }
+                    ForEach(filteredMachines) { machine in machineCard(machine: machine) }
                 }
             }
         }
     }
 
-    private var resultSummary: String {
+    private var machineCountText: String {
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return "\(SampleData.machines.count) of \(SampleData.totalMachines)"
         }
-
         let count = filteredMachines.count
         return "\(count) result\(count == 1 ? "" : "s")"
     }
 
     private var emptyState: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 26, weight: .light))
-                .foregroundColor(AeroTheme.tertiary)
-
-            Text("No machines found")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(AeroTheme.ink)
-
-            Text("Try a different name or machine ID.")
-                .font(.system(size: 13))
-                .foregroundColor(AeroTheme.secondary)
+                .font(.system(size: 32, weight: .light)).foregroundColor(Color(hex: 0x334155))
+            Text("No machines found").font(.system(size: 16, weight: .semibold)).foregroundColor(Color(hex: 0x94A3B8))
+            Text("Try a different name or ID.").font(.system(size: 13)).foregroundColor(Color(hex: 0x475569))
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 44)
-        .aeroCard()
+        .frame(maxWidth: .infinity).padding(.vertical, 40)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.04)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 0.75))
     }
 
-    private var footerNote: some View {
-        Text("Sample fleet data · Demo build · No connection required")
-            .font(.system(size: 11.5))
-            .foregroundColor(AeroTheme.tertiary)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
-    }
-}
+    // MARK: - Machine card
 
-// MARK: - Machine card
+    @ViewBuilder
+    private func machineCard(machine: Machine) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle().fill(statusBgColor(for: machine.status))
+                        Image(systemName: machine.symbol).font(.system(size: 17, weight: .medium))
+                            .foregroundColor(statusTint(for: machine.status))
+                    }.frame(width: 42, height: 42)
 
-struct MachineCard: View {
-    let machine: Machine
-
-    @State private var isExpanded = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            cardHeader
-            statusRow
-
-            if case .warning = machine.status,
-               let temperature = machine.metrics.first(where: { $0.label == "Temp" }) {
-                temperatureRow(temperature)
-            }
-
-            if isExpanded {
-                expandedDetails
-            }
-        }
-        .padding(16)
-        .aeroCard()
-    }
-
-    private var cardHeader: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(AeroTheme.navyTint)
-
-                Image(systemName: machine.symbol)
-                    .font(.system(size: 19, weight: .medium))
-                    .foregroundColor(AeroTheme.navy)
-            }
-            .frame(width: 46, height: 46)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(machine.name)
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundColor(AeroTheme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.9)
-
-                HStack(spacing: 5) {
-                    Text("Machine ID: \(machine.id)")
-
-                    if let lastEvent = machine.lastEvent {
-                        Text("·")
-                        Text(lastEvent)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(machine.name).font(.system(size: 16, weight: .semibold)).foregroundColor(Color(hex: 0xF1F5F9)).lineLimit(1)
+                        Text(machine.id).font(.system(size: 11.5)).foregroundColor(Color(hex: 0x475569))
                     }
+                    Spacer()
+                    statusBadge(status: machine.status)
                 }
-                .font(.system(size: 12))
-                .foregroundColor(AeroTheme.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.9)
+                metricsRow(for: machine)
+            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.hex(0x101528))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(statusBorder(for: machine.status), lineWidth: 0.75))
+            )
+
+            if expandedMachineId == machine.id && !machine.status.isNormal {
+                expandedDetails(machine: machine)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
-            Spacer(minLength: 4)
-
-            if !machine.status.isNormal {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(machine.status.tint)
-                    .padding(.top, 2)
+            if expandedMachineId != machine.id && !machine.status.isNormal {
+                expandButton(for: machine)
+                    .background(Color.white.opacity(0.03))
+                    .clipShape(RoundedRectangle(cornerRadius: 0, style: .continuous))
+                    .clipped()
             }
         }
     }
 
-    private var statusRow: some View {
-        HStack(spacing: 10) {
-            StatusPill(text: machine.status.label, tint: machine.status.tint)
+    // MARK: - Metrics row
 
+    private func metricsRow(for machine: Machine) -> some View {
+        HStack(spacing: 16) {
             if machine.status.isNormal, let operational = machine.operational {
-                Text("Operational: \(String(format: "%.1f", operational))%")
-                    .font(.system(size: 12.5, weight: .medium))
-                    .foregroundColor(AeroTheme.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-
-                Sparkline(data: machine.trend, tint: AeroTheme.success)
-                    .frame(width: 58, height: 20)
-            }
-
-            Spacer(minLength: 0)
-
-            if !machine.status.isNormal {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.22)) {
-                        isExpanded.toggle()
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(isExpanded ? "Hide Details" : "View Details")
-
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 9, weight: .bold))
-                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                    }
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundColor(AeroTheme.navy)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(AeroTheme.navyTint.opacity(0.8)))
-                    .overlay(Capsule().stroke(AeroTheme.hairline, lineWidth: 1))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Operational").font(.system(size: 10.5, weight: .medium)).foregroundColor(Color(hex: 0x475569))
+                    Text(String(format: "%.1f%%", operational)).font(.system(size: 14, weight: .semibold)).foregroundColor(Color(hex: 0x34D399))
                 }
-                .buttonStyle(PressableButtonStyle())
             }
+            if case .warning(let detail) = machine.status,
+               let tempMetric = machine.metrics.first(where: { $0.label.contains("Temp") }) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Temperature").font(.system(size: 10.5, weight: .medium)).foregroundColor(Color(hex: 0x475569))
+                    Text(tempMetric.value).font(.system(size: 14, weight: .semibold)).foregroundColor(Color(hex: 0xFBBF24))
+                }
+            }
+            Spacer()
+            Sparkline(data: machine.trend, tint: machine.status.isNormal ? Color(hex: 0x34D399) : Color(hex: 0xFBBF24))
+                .frame(width: 60, height: 22)
         }
     }
 
-    private func temperatureRow(_ temperature: MachineMetric) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Temperature")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(AeroTheme.secondary)
+    // MARK: - Status badge
 
-                Text(temperature.value)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(AeroTheme.ink)
-            }
-
-            Spacer(minLength: 8)
-
-            Sparkline(data: machine.trend, tint: AeroTheme.warning)
-                .frame(width: 110, height: 30)
+    private func statusBadge(status: MachineStatus) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(statusTint(for: status)).frame(width: 5, height: 5)
+            Text(status.label).font(.system(size: 10.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }
+        .foregroundColor(statusTint(for: status))
+        .padding(.horizontal, 9).padding(.vertical, 5)
+        .background(Capsule().fill(statusTint(for: status).opacity(0.1)))
     }
 
-    private var expandedDetails: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Rectangle()
-                .fill(AeroTheme.hairline)
-                .frame(height: 1)
+    // MARK: - Expanded details
 
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 8),
-                    GridItem(.flexible(), spacing: 8)
-                ],
-                spacing: 8
-            ) {
+    private func expandedDetails(machine: Machine) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Color.white.opacity(0.06)).frame(height: 0.5).padding(.horizontal, 16).padding(.vertical, 8)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 8) {
                 ForEach(machine.metrics) { metric in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(metric.label)
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(AeroTheme.secondary)
-
-                        Text(metric.value)
-                            .font(.system(size: 14.5, weight: .semibold))
-                            .foregroundColor(AeroTheme.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(metric.label).font(.system(size: 10.5, weight: .medium)).foregroundColor(Color(hex: 0x475569))
+                        Text(metric.value).font(.system(size: 13, weight: .semibold)).foregroundColor(Color(hex: 0xF1F5F9)).lineLimit(1).minimumScaleFactor(0.85)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(AeroTheme.canvas)
-                    )
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.04)))
                 }
             }
-
-            HStack(alignment: .top, spacing: 9) {
-                Image(systemName: "lightbulb")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(AeroTheme.navy)
-                    .padding(.top, 1)
-
-                Text(machine.recommendation)
-                    .font(.system(size: 12.5))
-                    .foregroundColor(AeroTheme.navyMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(AeroTheme.navyTint)
-            )
+            .padding(.horizontal, 16)
+            recommendationBox(machine: machine).padding(.horizontal, 16).padding(.bottom, 16)
         }
-        .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+
+    private func recommendationBox(machine: Machine) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "lightbulb").font(.system(size: 12, weight: .medium)).foregroundColor(Color(hex: 0x38BDF8))
+            Text(machine.recommendation).font(.system(size: 12)).foregroundColor(Color(hex: 0x94A3B8)).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color(hex: 0x38BDF8).opacity(0.06))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color(hex: 0x38BDF8).opacity(0.12), lineWidth: 0.5)))
+    }
+
+    // MARK: - Expand button
+
+    private func expandButton(for machine: Machine) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.22)) {
+                expandedMachineId = expandedMachineId == machine.id ? nil : machine.id
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(expandedMachineId == machine.id ? "Hide Details" : "View Details")
+                    .font(.system(size: 12, weight: .semibold)).foregroundColor(Color(hex: 0x38BDF8))
+                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                    .foregroundColor(Color(hex: 0x38BDF8))
+                    .rotationEffect(.degrees(expandedMachineId == machine.id ? 180 : 0))
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+        }
+        .buttonStyle(PressableButtonStyle())
+    }
+
+    // MARK: - Helpers
+
+    private func statusTint(for status: MachineStatus) -> Color {
+        switch status {
+        case .normal:     return Color(hex: 0x34D399)
+        case .anomaly:    return Color(hex: 0xF87171)
+        case .warning:    return Color(hex: 0xFBBF24)
+        }
+    }
+
+    private func statusBgColor(for status: MachineStatus) -> Color {
+        switch status {
+        case .normal:     return Color(hex: 0x34D399).opacity(0.12)
+        case .anomaly:    return Color(hex: 0xF87171).opacity(0.12)
+        case .warning:    return Color(hex: 0xFBBF24).opacity(0.12)
+        }
+    }
+
+    private func statusBorder(for status: MachineStatus) -> Color {
+        switch status {
+        case .normal:     return Color(hex: 0x34D399).opacity(0.12)
+        case .anomaly:    return Color(hex: 0xF87171).opacity(0.12)
+        case .warning:    return Color(hex: 0xFBBF24).opacity(0.12)
+        }
     }
 }
 
 struct DashboardView_Previews: PreviewProvider {
-    static var previews: some View {
-        DashboardView(onSignOut: {})
-    }
+    static var previews: some View { DashboardView(onSignOut: {}) }
 }

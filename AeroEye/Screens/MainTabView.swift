@@ -7,11 +7,19 @@ import SwiftUI
 import UIKit
 
 enum AeroTab: String, CaseIterable, Identifiable {
-    case dashboard = "Dashboard"
-    case drone = "Drone"
-    case ar = "AR"
+    case dashboard = "Fleet"
+    case drone     = "Drone"
+    case ar        = "AR Scan"
 
     var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .dashboard: return "square.grid.2x2.fill"
+        case .drone:     return "dot.radiowaves.left.and.right"
+        case .ar:        return "camera.viewfinder"
+        }
+    }
 }
 
 struct MainTabView: View {
@@ -20,10 +28,23 @@ struct MainTabView: View {
     @State private var selection: AeroTab = .dashboard
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                AeroTheme.canvas
+        ZStack {
+            Color(hex: 0x060A14).ignoresSafeArea()
 
+            VStack(spacing: 0) {
+                mainContent
+                if selection != .ar && selection != .drone {
+                    Spacer(minLength: 8)
+                    navBar.padding(.bottom, 4)
+                }
+            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: selection)
+    }
+
+    private var mainContent: some View {
+        GeometryReader { proxy in
+            ZStack {
                 DashboardView(onSignOut: onSignOut)
                     .opacity(selection == .dashboard ? 1 : 0)
                     .allowsHitTesting(selection == .dashboard)
@@ -40,130 +61,68 @@ struct MainTabView: View {
                         .zIndex(1)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            if selection != .ar && selection != .drone {
-                AeroTabBar(selection: $selection)
-                    .transition(.move(edge: .bottom))
-            }
-        }
-        .background(AeroTheme.canvas.ignoresSafeArea())
-        .animation(.easeInOut(duration: 0.2), value: selection)
-    }
-
-    private func closeAR() {
-        withAnimation(.easeInOut(duration: 0.22)) {
-            selection = .dashboard
+            .frame(width: proxy.size.width)
         }
     }
 
-    private func closeDrone() {
-        withAnimation(.easeInOut(duration: 0.22)) {
-            selection = .dashboard
-        }
-    }
-}
+    // MARK: - Floating capsule nav bar (iOS 15 compatible)
 
-// MARK: - Bottom page selector
-
-struct AeroTabBar: View {
-    @Binding var selection: AeroTab
-
-    var body: some View {
+    private var navBar: some View {
         HStack(spacing: 0) {
             ForEach(AeroTab.allCases) { tab in
-                AeroTabBarItem(
-                    tab: tab,
-                    isSelected: selection == tab,
-                    action: {
-                        select(tab)
-                    }
-                )
+                navItem(for: tab)
             }
         }
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
         .background(
-            AeroTheme.surface
-                .ignoresSafeArea(edges: .bottom)
-                .overlay(
-                    Rectangle()
-                        .fill(AeroTheme.hairline)
-                        .frame(height: 0.5),
-                    alignment: .top
-                )
+            Capsule()
+                .fill(Color.white.opacity(0.08))
+                .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
         )
+        .padding(.horizontal, 16)
+        .shadow(color: Color.black.opacity(0.3), radius: 16, x: 0, y: 4)
     }
 
-    private func select(_ tab: AeroTab) {
-        guard tab != selection else { return }
-
-        UISelectionFeedbackGenerator().selectionChanged()
-
-        withAnimation(.easeOut(duration: 0.18)) {
-            selection = tab
-        }
-    }
-}
-
-private struct AeroTabBarItem: View {
-    let tab: AeroTab
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 5) {
-                icon
-                    .frame(width: 26, height: 24)
-
+    private func navItem(for tab: AeroTab) -> some View {
+        Button(action: { select(tab) }) {
+            HStack(spacing: 8) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: 18, weight: isSelected(tab) ? .semibold : .regular))
+                    .frame(width: 20)
                 Text(tab.rawValue)
-                    .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
-
-                Capsule()
-                    .fill(indicatorColor)
-                    .frame(width: 18, height: 3)
+                    .font(.system(size: 12, weight: isSelected(tab) ? .semibold : .medium))
             }
-            .foregroundColor(foregroundColor)
+            .foregroundColor(isSelected(tab) ? Color(hex: 0x38BDF8) : Color(hex: 0x64748B))
             .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            .padding(.vertical, 12)
+            .background(isSelected(tab)
+                ? Capsule()
+                    .fill(Color(hex: 0x38BDF8).opacity(0.12))
+                : nil)
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(tab.rawValue)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAddTraits(isSelected(tab) ? .isSelected : [])
     }
 
-    @ViewBuilder
-    private var icon: some View {
-        switch tab {
-        case .dashboard:
-            Image(systemName: isSelected ? "square.grid.2x2.fill" : "square.grid.2x2")
-                .font(.system(size: 19, weight: .medium))
+    private func isSelected(_ tab: AeroTab) -> Bool { selection == tab }
 
-        case .drone:
-            DroneGlyph(
-                color: foregroundColor,
-                lineWidth: isSelected ? 1.9 : 1.6,
-                size: 24
-            )
-
-        case .ar:
-            Image(systemName: isSelected ? "cube.fill" : "cube")
-                .font(.system(size: 20, weight: .medium))
-        }
+    private func select(_ tab: AeroTab) {
+        guard tab != selection else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        withAnimation(.easeOut(duration: 0.18)) { selection = tab }
     }
 
-    private var foregroundColor: Color {
-        isSelected ? AeroTheme.navy : AeroTheme.secondary
+    private func closeAR() {
+        withAnimation(.easeInOut(duration: 0.22)) { selection = .dashboard }
     }
 
-    private var indicatorColor: Color {
-        isSelected ? AeroTheme.navy : Color.clear
+    private func closeDrone() {
+        withAnimation(.easeInOut(duration: 0.22)) { selection = .dashboard }
     }
 }
 
 struct MainTabView_Previews: PreviewProvider {
-    static var previews: some View {
-        MainTabView(onSignOut: {})
-    }
+    static var previews: some View { MainTabView(onSignOut: {}) }
 }

@@ -18,7 +18,6 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
-        .preferredColorScheme(.light)
     }
 
     private func signIn() {
