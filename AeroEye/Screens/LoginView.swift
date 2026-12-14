@@ -2,6 +2,9 @@
 //  LoginView.swift
 //  AeroEye
 //
+//  Editorial "daylight" sign-in: oversized ink headline, underlined
+//  instrument fields and a single cobalt action block.
+//
 
 import SwiftUI
 import UIKit
@@ -26,195 +29,233 @@ struct LoginView: View {
 
     var body: some View {
         ZStack {
-            backgroundLayer
-            content
-        }
-    }
+            AeroTheme.canvas.ignoresSafeArea()
+            DotGrid(spacing: 26, color: AeroTheme.ink.opacity(0.05)).ignoresSafeArea()
 
-    // MARK: - Background
-
-    private var backgroundLayer: some View {
-        ZStack {
-            Color(hex: 0x060A14).ignoresSafeArea()
-
-            RadialGradient(
-                colors: [Color(hex: 0x38BDF8).opacity(0.12), Color.clear],
-                center: .topLeading,
-                startRadius: 0, endRadius: 400
-            )
-            .offset(x: -60, y: -120)
-
-            RadialGradient(
-                colors: [Color(hex: 0x818CF8).opacity(0.08), Color.clear],
-                center: .bottomTrailing,
-                startRadius: 0, endRadius: 350
-            )
-            .offset(x: 80, y: 60)
-        }
-    }
-
-    // MARK: - Content
-
-    private var content: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-
-                // Logo
-                logoSection
-
-                // Brand text
-                VStack(spacing: 6) {
-                    Text("AEROEYE")
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .foregroundColor(Color(hex: 0xF1F5F9))
-                        .tracking(4)
-                    Text("Machine monitoring, from the air.")
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(Color.hex(0x64748B))
-                        .multilineTextAlignment(.center)
+            GeometryReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        brandBar
+                        Spacer(minLength: 32)
+                        headline
+                        Spacer(minLength: 30)
+                        form
+                        Spacer(minLength: 28)
+                        footer
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
+                    .padding(.bottom, 16)
+                    .frame(minHeight: proxy.size.height, alignment: .top)
                 }
-                .padding(.bottom, 36)
+            }
+        }
+    }
 
-                // Form
-                VStack(spacing: 14) {
-                    emailField
-                    passwordFieldWithToggle
-                    signInButton
-                    demoNote
+    // MARK: - Brand bar
+
+    private var brandBar: some View {
+        HStack(spacing: 9) {
+            DroneGlyph(color: AeroTheme.ink, lineWidth: 1.2, size: 16)
+            Text("AEROEYE")
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .tracking(2.4)
+                .foregroundColor(AeroTheme.ink)
+            Spacer()
+            AeroLabel("Ops console", size: 8, color: AeroTheme.inkMuted)
+        }
+    }
+
+    // MARK: - Headline
+
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 7) {
+                Rectangle()
+                    .fill(AeroTheme.accent)
+                    .frame(width: 20, height: 3)
+                AeroLabel("Industrial aerial inspection", size: 8, color: AeroTheme.accentDeep)
+            }
+
+            Text("See the fleet,\nnot the noise.")
+                .font(.system(size: 40, weight: .heavy))
+                .tracking(-1.8)
+                .lineSpacing(1)
+                .foregroundColor(AeroTheme.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Live 360° drone video, machine telemetry and AR tag detection — in one console.")
+                .font(AeroType.text(13))
+                .foregroundColor(AeroTheme.inkSoft)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            TickStrip(count: 52, height: 12,
+                      tint: AeroTheme.ruleStrong,
+                      accentEvery: 7,
+                      accent: AeroTheme.accent)
+                .padding(.top, 2)
+        }
+    }
+
+    // MARK: - Form
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            identifierField
+            passwordField
+            signInButton
+            demoNote
+        }
+    }
+
+    private var identifierField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            AeroLabel("Identifier", size: 8, color: AeroTheme.inkMuted)
+
+            HStack(spacing: 10) {
+                Image(systemName: "person")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(focusedField == .identifier ? AeroTheme.ink : AeroTheme.inkMuted)
+
+                TextField("operator@plant4", text: $identifier)
+                    .font(AeroType.text(15))
+                    .foregroundColor(AeroTheme.ink)
+                    .accentColor(AeroTheme.ink)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
+                    .textContentType(.username)
+                    .keyboardType(.emailAddress)
+                    .focused($focusedField, equals: .identifier)
+                    .submitLabel(.next)
+                    .onSubmit { focusedField = .password }
+                    .accessibilityLabel("Identifier")
+            }
+            .frame(height: 36)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(focusedField == .identifier ? AeroTheme.ink : AeroTheme.ruleStrong)
+                    .frame(height: focusedField == .identifier ? 1.5 : 1)
+            }
+        }
+    }
+
+    private var passwordField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            AeroLabel("Passcode", size: 8, color: AeroTheme.inkMuted)
+
+            HStack(spacing: 10) {
+                Image(systemName: "lock")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(focusedField == .password ? AeroTheme.ink : AeroTheme.inkMuted)
+
+                Group {
+                    if isPasswordVisible {
+                        TextField("••••••••", text: $password)
+                            .accessibilityLabel("Passcode")
+                    } else {
+                        SecureField("••••••••", text: $password)
+                            .accessibilityLabel("Passcode")
+                    }
                 }
-                .padding(.horizontal, 28)
+                .font(AeroType.text(15))
+                .foregroundColor(AeroTheme.ink)
+                .accentColor(AeroTheme.ink)
+                .textContentType(.password)
+                .focused($focusedField, equals: .password)
+                .submitLabel(.go)
+                .onSubmit { signIn() }
 
-                Spacer(minLength: 0)
-                footerBrand
-                Spacer(minLength: 20)
+                Button { isPasswordVisible.toggle() } label: {
+                    Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(AeroTheme.inkMuted)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle())
+                .accessibilityLabel(isPasswordVisible ? "Hide passcode" : "Show passcode")
+            }
+            .frame(height: 36)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(focusedField == .password ? AeroTheme.ink : AeroTheme.ruleStrong)
+                    .frame(height: focusedField == .password ? 1.5 : 1)
             }
         }
-    }
-
-    private var logoSection: some View {
-        ZStack {
-            Circle().stroke(Color(hex: 0x38BDF8).opacity(0.2), lineWidth: 1.5).frame(width: 66, height: 66)
-            Circle().fill(AeroTheme.primaryGradient).frame(width: 58, height: 58)
-            Image(systemName: "camera.aperture")
-                .font(.system(size: 26, weight: .medium)).foregroundColor(.white)
-        }
-        .padding(.bottom, 16)
-    }
-
-    private var emailField: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "envelope")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(focusedField == .identifier ? Color(hex: 0x38BDF8) : Color(hex: 0x64748B))
-            TextField("Email or username", text: $identifier)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundColor(Color(hex: 0xF1F5F9))
-                .accentColor(Color(hex: 0x38BDF8))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled(true)
-                .textContentType(.username)
-                .keyboardType(.emailAddress)
-                .focused($focusedField, equals: .identifier)
-                .submitLabel(.next)
-                .onSubmit { focusedField = .password }
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 50)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.06))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(
-                    focusedField == .identifier
-                        ? Color(hex: 0x38BDF8).opacity(0.5)
-                        : Color.white.opacity(0.1),
-                    lineWidth: focusedField == .identifier ? 1.25 : 0.75
-                )
-        )
-    }
-
-    private var passwordFieldWithToggle: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "lock")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(focusedField == .password ? Color(hex: 0x38BDF8) : Color(hex: 0x64748B))
-            Group {
-                if isPasswordVisible { TextField("Password", text: $password) }
-                else { SecureField("Password", text: $password) }
-            }
-            .font(.system(size: 15, weight: .medium))
-            .foregroundColor(Color(hex: 0xF1F5F9))
-            .accentColor(Color(hex: 0x38BDF8))
-            .textContentType(.password)
-            .focused($focusedField, equals: .password)
-            .submitLabel(.go)
-            .onSubmit { signIn() }
-
-            Button { isPasswordVisible.toggle() } label: {
-                Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(Color(hex: 0x64748B))
-                    .frame(width: 28, height: 28).contentShape(Rectangle())
-            }
-            .buttonStyle(PlainButtonStyle())
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 50)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.06))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(
-                    focusedField == .password
-                        ? Color(hex: 0x38BDF8).opacity(0.5)
-                        : Color.white.opacity(0.1),
-                    lineWidth: focusedField == .password ? 1.25 : 0.75
-                )
-        )
     }
 
     private var signInButton: some View {
         Button(action: signIn) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
+                Text("Enter console")
+                    .font(AeroType.label(11))
+                    .tracking(1.8)
+
+                Spacer()
+
                 if isSubmitting {
-                    ProgressView().progressViewStyle(CircularProgressViewStyle(tint: .white)).scaleEffect(0.85)
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: AeroTheme.accentBright))
+                        .scaleEffect(0.8)
+                        .frame(width: 30, height: 30)
                 } else {
-                    Text("Sign In").font(.system(size: 16, weight: .semibold))
-                    Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(canSubmit ? AeroTheme.canvas : AeroTheme.inkMuted)
+                        .frame(width: 30, height: 30)
+                        .background(
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(canSubmit ? AeroTheme.accent : AeroTheme.canvasSunken)
+                        )
                 }
             }
-            .foregroundColor(.white)
-            .frame(maxWidth: .infinity).frame(height: 50)
+            .foregroundColor(canSubmit ? AeroTheme.canvas : AeroTheme.inkMuted)
+            .padding(.leading, 18)
+            .padding(.trailing, 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(canSubmit ? AeroTheme.primaryGradient : Color(hex: 0x1E293B))
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(canSubmit ? AeroTheme.ink : AeroTheme.canvasSunken)
             )
-            .opacity(canSubmit ? 1 : 0.4)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(canSubmit ? AeroTheme.ink : AeroTheme.ruleStrong, lineWidth: 1)
+            )
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(!canSubmit || isSubmitting)
-        .padding(.top, 4)
+        .padding(.top, 2)
     }
 
     private var demoNote: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "info.circle.fill")
-                .font(.system(size: 10, weight: .medium)).foregroundColor(Color(hex: 0x64748B))
+        HStack(spacing: 8) {
+            Rectangle()
+                .fill(AeroTheme.accent)
+                .frame(width: 3, height: 10)
             Text("Demo build — any credentials will work.")
-                .font(.system(size: 11.5)).foregroundColor(Color(hex: 0x475569))
-        }.padding(.top, 4)
+                .font(.system(size: 10.5, weight: .medium))
+                .foregroundColor(AeroTheme.inkMuted)
+        }
     }
 
-    private var footerBrand: some View {
-        Text("AEROEYE · INDUSTRIAL SYSTEMS")
-            .font(.system(size: 10, weight: .medium)).tracking(1.5)
-            .foregroundColor(Color(hex: 0x475569)).padding(.bottom, 8)
+    // MARK: - Footer
+
+    private var footer: some View {
+        VStack(spacing: 10) {
+            Hairline()
+            HStack {
+                AeroLabel("Aeroeye systems", size: 8, color: AeroTheme.inkMuted)
+                Spacer()
+                AeroLabel("v1.0 / demo", size: 8, color: AeroTheme.inkMuted)
+            }
+        }
     }
+
+    // MARK: - Actions
 
     private func signIn() {
         guard canSubmit, !isSubmitting else { return }

@@ -10,6 +10,8 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
+            AeroTheme.canvas.ignoresSafeArea()
+
             if isAuthenticated {
                 MainTabView(onSignOut: signOut)
                     .transition(.opacity)
@@ -18,6 +20,8 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
+        .preferredColorScheme(.light)
+        .tint(AeroTheme.ink)
     }
 
     private func signIn() {

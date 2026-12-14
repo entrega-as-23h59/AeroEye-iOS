@@ -2,8 +2,11 @@
 //  Theme.swift
 //  AeroEye
 //
-//  Shared colours and surfaces for the AeroEye interface.
-//  Modern dark-first palette with luminous cyan-cobalt accents.
+//  "Daylight Instrument" design system.
+//
+//  A warm paper canvas, ink typography, hairline rules and a single
+//  electric-cobalt signal colour. Data is presented like a flight-instrument
+//  panel: monospaced numerals, tick scales and segmented meters.
 //
 
 import SwiftUI
@@ -21,138 +24,99 @@ extension Color {
 }
 
 enum AeroTheme {
-    // MARK: - Backgrounds
+    // MARK: - Canvas
 
-    static let bgPrimary = Color(hex: 0x080C1A)
-    static let bgSecondary = Color(hex: 0x101528)
+    /// Warm paper base.
+    static let canvas = Color(hex: 0xEDECE4)
+    /// Recessed paper used for expanded rows and quiet blocks.
+    static let canvasSunken = Color(hex: 0xE2E1D7)
+    /// Raised paper for panels and rows.
+    static let surface = Color(hex: 0xF8F7F1)
+    /// Brightest surface, used for the main instrument panel.
+    static let surfaceHigh = Color(hex: 0xFCFBF5)
+    /// Dark media backdrop for video and AR feeds.
+    static let media = Color(hex: 0x0A0B08)
 
-    // MARK: - Accents
+    // MARK: - Ink
 
-    static let primary = Color(hex: 0x38BDF8)
-    static let primaryMid = Color(hex: 0x478BF7)
-    static let primaryDim = Color(hex: 0x1C6EA2)
-    static let accent = Color(hex: 0x818CF8)
-    static let accentMid = Color(hex: 0xA78BFA)
-    static let accentWarm = Color(hex: 0xFB923C)
+    static let ink = Color(hex: 0x12140E)
+    static let inkSoft = Color(hex: 0x55594C)
+    static let inkMuted = Color(hex: 0x666A5B)
 
-    // MARK: - Text
+    // MARK: - Rules
 
-    static let textPrimary = Color(hex: 0xF1F5F9)
-    static let textSecondary = Color(hex: 0x94A3B8)
-    static let textMuted = Color(hex: 0x64748B)
+    static let rule = Color(hex: 0xD4D4C7)
+    static let ruleStrong = Color(hex: 0xB8B9AB)
 
-    // MARK: - Surfaces (glass layers)
+    // MARK: - Signal colours
 
-    static let glassLight = Color.white.opacity(0.06)
-    static let glassMed = Color.white.opacity(0.10)
-    static let glassStrong = Color.white.opacity(0.16)
-    static let glassBorder = Color.white.opacity(0.12)
-    static let glassBorderStrong = Color.white.opacity(0.20)
+    /// Primary accent: electric cobalt. Used as a fill behind canvas text.
+    static let accent = Color(hex: 0x2F4BFF)
+    /// Readable cobalt for text on paper.
+    static let accentDeep = Color(hex: 0x1B2FA8)
+    /// Lifted cobalt for text, dots and strokes on dark media.
+    static let accentBright = Color(hex: 0x8FA4FF)
+    static let signal = Color(hex: 0xB83E20)
+    static let amber = Color(hex: 0x8F5600)
+    static let ok = Color(hex: 0x1F6B45)
 
-    // MARK: - Status
+    /// Status colours lifted for dark media surfaces.
+    static let signalBright = Color(hex: 0xFF7A5C)
+    static let amberBright = Color(hex: 0xF2B03D)
+    static let okBright = Color(hex: 0x4DCFA0)
 
-    static let success = Color(hex: 0x34D399)
-    static let successDim = Color(hex: 0x065F46)
-    static let warning = Color(hex: 0xFBBF24)
-    static let warningDim = Color(hex: 0x78350F)
-    static let danger = Color(hex: 0xF87171)
-    static let dangerDim = Color(hex: 0x7F1D1D)
+    // MARK: - Status aliases
 
-    // MARK: - Gradients
+    static let success = ok
+    static let warning = amber
+    static let danger = signal
+}
 
-    static let bgGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color(hex: 0x080C1A),
-                Color(hex: 0x0F1A2E),
-                Color(hex: 0x0A1025)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+// MARK: - Typography
+
+enum AeroType {
+    /// Oversized editorial headline.
+    static func display(_ size: CGFloat) -> Font {
+        .system(size: size, weight: .heavy)
     }
 
-    static let primaryGradient: LinearGradient {
-        LinearGradient(
-            colors: [primary, accentMid],
-            startPoint: .leading,
-            endPoint: .trailing
-        )
+    /// Instrument numerals.
+    static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .monospaced)
     }
 
-    static let accentGradient: LinearGradient {
-        LinearGradient(
-            colors: [accentMid, primary],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+    /// Uppercase micro-label.
+    static func label(_ size: CGFloat = 9) -> Font {
+        .system(size: size, weight: .bold, design: .monospaced)
     }
 
-    static var ambientTop: LinearGradient {
-        LinearGradient(
-            colors: [primary.opacity(0.12), primary.opacity(0.0)],
-            startPoint: .top,
-            endPoint: .center
-        )
-    }
-
-    static var ambientBottom: LinearGradient {
-        LinearGradient(
-            colors: [accent.opacity(0.08), accent.opacity(0.0)],
-            startPoint: .center,
-            endPoint: .bottom
-        )
-    }
-
-    static var orbGradient: RadialGradient {
-        RadialGradient(
-            colors: [primary.opacity(0.25), primary.opacity(0.0)],
-            center: .center,
-            startRadius: 0,
-            endRadius: 250
-        )
+    /// Reading text.
+    static func text(_ size: CGFloat, weight: Font.Weight = .medium) -> Font {
+        .system(size: size, weight: weight)
     }
 }
 
-// MARK: - View Utilities
+// MARK: - Surfaces
 
 extension View {
-    /// Frosted-glass surface with subtle border.
-    func glassSurface(opacity: Double = 0.10, borderColor: Double = 0.12, cornerRadius: CGFloat = 16) -> some View {
+    /// Paper panel with a hairline border and a subtle radius.
+    func aeroPanel(radius: CGFloat = 10,
+                   fill: Color = AeroTheme.surface,
+                   stroke: Color = AeroTheme.rule,
+                   lineWidth: CGFloat = 1) -> some View {
         self
             .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(Color.white.opacity(opacity))
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(fill)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .stroke(Color.white.opacity(borderColor), lineWidth: 0.75)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(stroke, lineWidth: lineWidth)
             )
     }
 
-    /// Ambient glow effect behind a view.
-    func ambientGlow(color: Color = AeroTheme.primary, radius: CGFloat = 80) -> some View {
-        self
-            .overlay(
-                Circle()
-                    .fill(RadialGradient(stops: [
-                        .init(color: color.opacity(0.18), location: 0),
-                        .init(color: color.opacity(0.0), location: 1)
-                    ], center: .center, startRadius: 0, endRadius: radius))
-                    .blur(radius: 30)
-                    .offset(y: -20),
-                alignment: .top
-            )
-    }
-
-    /// Mesh-dot texture for decorative surfaces.
-    func meshTexture() -> some View {
-        self.overlay(
-            Image("mesh-dots")
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .opacity(0.35)
-                .allowsHitTesting(false)
-        )
+    /// Soft lift used sparingly (floating controls only).
+    func aeroLift(_ strength: Double = 0.16) -> some View {
+        self.shadow(color: AeroTheme.ink.opacity(strength), radius: 18, x: 0, y: 8)
     }
 }

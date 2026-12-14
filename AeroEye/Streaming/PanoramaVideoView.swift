@@ -38,17 +38,18 @@ struct PanoramaVideoView: UIViewRepresentable {
 
         if context.coordinator.device == nil {
             let label = UILabel()
-            label.text = "360° preview needs Metal\nStreaming can still connect on a device"
+            label.text = "360° preview needs Metal.\nStreaming still connects on a device."
             label.numberOfLines = 0
             label.textAlignment = .center
-            label.font = .systemFont(ofSize: 12, weight: .medium)
-            label.textColor = UIColor.white.withAlphaComponent(0.55)
+            label.font = .systemFont(ofSize: 10.5, weight: .medium)
+            label.textColor = UIColor.white.withAlphaComponent(0.32)
             label.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(label)
             NSLayoutConstraint.activate([
                 label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-                label.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 20)
+                label.topAnchor.constraint(equalTo: view.topAnchor, constant: 150),
+                label.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
+                label.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24)
             ])
             view.isPaused = true
         }

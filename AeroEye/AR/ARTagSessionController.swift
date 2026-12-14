@@ -117,6 +117,9 @@ final class ARTagSessionController: NSObject, ObservableObject, ARSessionDelegat
 
     private func configureScene() {
         sceneView.scene = SCNScene()
+        // Keep the backdrop dark when the camera feed is unavailable (no
+        // permission, unsupported device) so the HUD stays readable.
+        sceneView.backgroundColor = .black
         // The annotation geometry uses constant lighting, so ARKit's lighting
         // estimation and a default light are pure overhead here.
         sceneView.automaticallyUpdatesLighting = false

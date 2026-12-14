@@ -4,6 +4,7 @@
 //
 //  On-screen look control. Dragging the knob away from the centre continuously
 //  rotates the 360° camera in that direction; releasing springs it back.
+//  Styled as a dark instrument puck with bearing ticks and a cobalt trim.
 //
 
 import SwiftUI
@@ -25,8 +26,8 @@ struct LookJoystick: View {
     var body: some View {
         ZStack {
             base
-            rings
-            directionMarks
+            bearingTicks
+            innerRing
             knob
         }
         .frame(width: diameter, height: diameter)
@@ -44,46 +45,38 @@ struct LookJoystick: View {
             .fill(
                 RadialGradient(
                     colors: [
-                        Color(red: 0.09, green: 0.13, blue: 0.24).opacity(0.82),
-                        Color(red: 0.02, green: 0.04, blue: 0.09).opacity(0.72)
+                        Color(hex: 0x1A1C15).opacity(0.92),
+                        Color(hex: 0x080906).opacity(0.88)
                     ],
                     center: .center,
                     startRadius: 4,
-                    endRadius: diameter * 0.6
+                    endRadius: diameter * 0.62
                 )
             )
-            .overlay(
-                Circle()
-                    .stroke(Color.white.opacity(0.22), lineWidth: 1)
+            .overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
+            .shadow(color: Color.black.opacity(0.45), radius: 14, x: 0, y: 8)
+    }
+
+    private var bearingTicks: some View {
+        ZStack {
+            ForEach(0..<32, id: \.self) { index in
+                let major = index % 8 == 0
+                Capsule()
+                    .fill(major ? Color.white.opacity(0.5) : Color.white.opacity(0.22))
+                    .frame(width: major ? 1.5 : 1, height: major ? 7 : 4)
+                    .offset(y: -(diameter / 2 - 7))
+                    .rotationEffect(.degrees(Double(index) / 32 * 360))
+            }
+        }
+    }
+
+    private var innerRing: some View {
+        Circle()
+            .strokeBorder(
+                Color.white.opacity(0.14),
+                style: StrokeStyle(lineWidth: 1, dash: [2, 4])
             )
-            .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
-    }
-
-    private var rings: some View {
-        ZStack {
-            Circle()
-                .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.8)
-                .padding(17)
-
-            Circle()
-                .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.8)
-                .padding(6)
-        }
-    }
-
-    private var directionMarks: some View {
-        ZStack {
-            Image(systemName: "chevron.up")
-                .offset(y: -40)
-            Image(systemName: "chevron.down")
-                .offset(y: 40)
-            Image(systemName: "chevron.left")
-                .offset(x: -40)
-            Image(systemName: "chevron.right")
-                .offset(x: 40)
-        }
-        .font(.system(size: 8, weight: .bold))
-        .foregroundColor(Color.white.opacity(0.42))
+            .padding(22)
     }
 
     private var knob: some View {
@@ -91,8 +84,8 @@ struct LookJoystick: View {
             .fill(
                 LinearGradient(
                     colors: [
-                        Color.white.opacity(0.96),
-                        Color(red: 0.78, green: 0.85, blue: 0.97)
+                        Color(hex: 0xF5F4ED),
+                        Color(hex: 0xC9C8BC)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -101,17 +94,17 @@ struct LookJoystick: View {
             .frame(width: knobDiameter, height: knobDiameter)
             .overlay(
                 Circle()
-                    .stroke(Color(red: 0.13, green: 0.23, blue: 0.47).opacity(0.28),
-                            lineWidth: 1)
+                    .stroke(isDragging ? AeroTheme.accentBright : Color.black.opacity(0.25),
+                            lineWidth: isDragging ? 2 : 1)
             )
             .overlay(
                 Image(systemName: "circle.fill")
-                    .font(.system(size: 5))
-                    .foregroundColor(AeroTheme.navy.opacity(0.35))
+                    .font(.system(size: 4))
+                    .foregroundColor(AeroTheme.ink.opacity(0.6))
             )
-            .shadow(color: Color.black.opacity(0.32), radius: 6, x: 0, y: 3)
+            .shadow(color: Color.black.opacity(0.4), radius: 6, x: 0, y: 3)
             .offset(knobOffset)
-            .scaleEffect(isDragging ? 1.06 : 1)
+            .scaleEffect(isDragging ? 1.05 : 1)
     }
 
     // MARK: - Gesture

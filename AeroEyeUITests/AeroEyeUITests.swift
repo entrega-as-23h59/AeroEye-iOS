@@ -26,28 +26,30 @@ final class AeroEyeUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let emailField = app.textFields["Email or username"]
-        XCTAssertTrue(emailField.waitForExistence(timeout: 8))
-        emailField.tap()
-        emailField.typeText("demo@aeroeye.com")
+        let identifierField = app.textFields["Identifier"]
+        XCTAssertTrue(identifierField.waitForExistence(timeout: 8))
+        identifierField.tap()
+        identifierField.typeText("demo@aeroeye.com")
 
-        let passwordField = app.secureTextFields["Password"]
-        XCTAssertTrue(passwordField.waitForExistence(timeout: 3))
-        passwordField.tap()
-        passwordField.typeText("password")
+        let passcodeField = app.secureTextFields["Passcode"]
+        XCTAssertTrue(passcodeField.waitForExistence(timeout: 3))
+        passcodeField.tap()
+        passcodeField.typeText("password")
 
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sign In'")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Enter console'")).firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["Machine Monitor"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Fleet"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Machines"].waitForExistence(timeout: 3))
 
         app.buttons["Drone"].tap()
-        XCTAssertTrue(app.staticTexts["Live Stream"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["LIVE STREAM"].waitForExistence(timeout: 3))
+        app.buttons["Close live stream"].tap()
 
-        app.buttons["AR"].tap()
-        XCTAssertTrue(app.staticTexts["AR Mode"].waitForExistence(timeout: 3))
+        app.buttons["AR Scan"].tap()
+        XCTAssertTrue(app.staticTexts["AR MODE"].waitForExistence(timeout: 5))
+        app.buttons["Close AR scan"].tap()
 
-        app.buttons["Dashboard"].tap()
-        XCTAssertTrue(app.staticTexts["Machine Monitor"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Fleet"].waitForExistence(timeout: 3))
     }
 
     func testLaunchPerformance() throws {
