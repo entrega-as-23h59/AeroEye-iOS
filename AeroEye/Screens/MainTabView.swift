@@ -2,8 +2,9 @@
 //  MainTabView.swift
 //  AeroEye
 //
-//  Content switcher with a dark floating dock. The selected section is
-//  marked by a cobalt block that slides between tabs.
+//  Content switcher with a dark floating dock that hovers over the
+//  dashboard. The selected section is marked by a cobalt block that slides
+//  between tabs.
 //
 
 import SwiftUI
@@ -48,16 +49,14 @@ struct MainTabView: View {
     @Namespace private var tabHighlight
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             AeroTheme.canvas.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                mainContent
+            mainContent
 
-                if selection == .dashboard {
-                    tabBar
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
+            if selection == .dashboard {
+                tabBar
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.34, dampingFraction: 0.85), value: selection)
@@ -99,6 +98,10 @@ struct MainTabView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(AeroTheme.ink)
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.white.opacity(0.10), lineWidth: 1)
+        )
         .aeroLift(0.18)
         .padding(.horizontal, 14)
         .padding(.top, 6)
@@ -112,7 +115,7 @@ struct MainTabView: View {
             HStack(spacing: 6) {
                 Text(tab.index)
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
-                    .opacity(selected ? 0.5 : 0.45)
+                    .opacity(selected ? 0.6 : 0.5)
 
                 Image(systemName: tab.icon)
                     .font(.system(size: 13, weight: .semibold))
@@ -130,6 +133,7 @@ struct MainTabView: View {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(AeroTheme.accent)
                             .matchedGeometryEffect(id: "tabHighlight", in: tabHighlight)
+                            .shadow(color: AeroTheme.accent.opacity(0.28), radius: 9, x: 0, y: 4)
                     }
                 }
             )

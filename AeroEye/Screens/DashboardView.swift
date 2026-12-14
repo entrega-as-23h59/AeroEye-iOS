@@ -42,7 +42,7 @@ struct DashboardView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
-                .padding(.bottom, 28)
+                .padding(.bottom, 92)
             }
         }
         .alert("Sign out?", isPresented: $showSignOut) {
