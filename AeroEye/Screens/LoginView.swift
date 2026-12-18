@@ -10,12 +10,11 @@ import SwiftUI
 import UIKit
 
 struct LoginView: View {
-    var onSignIn: () -> Void
+    @ObservedObject var session: AppSession
 
     @State private var identifier = ""
-    @State private var password = ""
+    @State private var passcode = ""
     @State private var isPasswordVisible = false
-    @State private var isSubmitting = false
     @FocusState private var focusedField: Field?
 
     private enum Field: Hashable {
@@ -23,8 +22,10 @@ struct LoginView: View {
         case password
     }
 
+    private var isSubmitting: Bool { session.isSigningIn }
+
     private var canSubmit: Bool {
-        !identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !password.isEmpty
+        !identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !passcode.isEmpty && !isSubmitting
     }
 
     var body: some View {
@@ -106,9 +107,31 @@ struct LoginView: View {
         VStack(alignment: .leading, spacing: 20) {
             identifierField
             passwordField
+            if let error = session.loginError {
+                errorBanner(error)
+                    .transition(.opacity)
+            }
             signInButton
             demoNote
         }
+        .animation(.easeInOut(duration: 0.2), value: session.loginError)
+    }
+
+    private func errorBanner(_ message: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Rectangle()
+                .fill(AeroTheme.signal)
+                .frame(width: 2, height: 30)
+
+            VStack(alignment: .leading, spacing: 3) {
+                AeroLabel("Sign in failed", size: 8, color: AeroTheme.signal)
+                Text(message)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundColor(AeroTheme.signal)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var identifierField: some View {
@@ -153,10 +176,10 @@ struct LoginView: View {
 
                 Group {
                     if isPasswordVisible {
-                        TextField("••••••••", text: $password)
+                        TextField("••••••••", text: $passcode)
                             .accessibilityLabel("Passcode")
                     } else {
-                        SecureField("••••••••", text: $password)
+                        SecureField("••••••••", text: $passcode)
                             .accessibilityLabel("Passcode")
                     }
                 }
@@ -236,7 +259,7 @@ struct LoginView: View {
             Rectangle()
                 .fill(AeroTheme.accent)
                 .frame(width: 3, height: 10)
-            Text("Demo build — any credentials will work.")
+            Text("Signed in to api.redylab.dpdns.org")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundColor(AeroTheme.inkMuted)
         }
@@ -250,7 +273,7 @@ struct LoginView: View {
             HStack {
                 AeroLabel("Aeroeye systems", size: 8, color: AeroTheme.inkMuted)
                 Spacer()
-                AeroLabel("v1.0 / demo", size: 8, color: AeroTheme.inkMuted)
+                AeroLabel("v1.0 / api", size: 8, color: AeroTheme.inkMuted)
             }
         }
     }
@@ -258,17 +281,15 @@ struct LoginView: View {
     // MARK: - Actions
 
     private func signIn() {
-        guard canSubmit, !isSubmitting else { return }
+        guard canSubmit else { return }
         focusedField = nil
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        withAnimation(.easeInOut(duration: 0.15)) { isSubmitting = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
-            isSubmitting = false
-            onSignIn()
-        }
+        let email = identifier
+        let password = passcode
+        Task { await session.signIn(email: email, password: password) }
     }
 }
 
 struct LoginView_Previews: PreviewProvider {
-    static var previews: some View { LoginView(onSignIn: {}) }
+    static var previews: some View { LoginView(session: AppSession()) }
 }

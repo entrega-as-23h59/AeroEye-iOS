@@ -43,6 +43,7 @@ enum AeroTab: String, CaseIterable, Identifiable {
 }
 
 struct MainTabView: View {
+    @ObservedObject var session: AppSession
     var onSignOut: () -> Void
 
     @State private var selection: AeroTab = .dashboard
@@ -65,7 +66,7 @@ struct MainTabView: View {
     private var mainContent: some View {
         GeometryReader { proxy in
             ZStack {
-                DashboardView(onSignOut: onSignOut)
+                DashboardView(session: session, onSignOut: onSignOut)
                     .opacity(selection == .dashboard ? 1 : 0)
                     .allowsHitTesting(selection == .dashboard)
                     .accessibilityHidden(selection != .dashboard)
@@ -164,5 +165,7 @@ struct MainTabView: View {
 }
 
 struct MainTabView_Previews: PreviewProvider {
-    static var previews: some View { MainTabView(onSignOut: {}) }
+    static var previews: some View {
+        MainTabView(session: AppSession.preview(), onSignOut: {})
+    }
 }

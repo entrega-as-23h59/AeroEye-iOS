@@ -12,6 +12,9 @@
 		A5E000023092C5EF0061B6A3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000013092C5EF0061B6A3 /* Theme.swift */; };
 		A5E000043092C5EF0061B6A3 /* Machine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000033092C5EF0061B6A3 /* Machine.swift */; };
 		A5E000063092C5EF0061B6A3 /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000053092C5EF0061B6A3 /* SampleData.swift */; };
+		A5F000023092C5EF0061B6A3 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F000013092C5EF0061B6A3 /* APIClient.swift */; };
+		A5F000043092C5EF0061B6A3 /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F000033092C5EF0061B6A3 /* APIModels.swift */; };
+		A5F000063092C5EF0061B6A3 /* AppSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F000053092C5EF0061B6A3 /* AppSession.swift */; };
 		A5E000083092C5EF0061B6A3 /* CommonComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000073092C5EF0061B6A3 /* CommonComponents.swift */; };
 		A5E0000A3092C5EF0061B6A3 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E000093092C5EF0061B6A3 /* RootView.swift */; };
 		A5E0000C3092C5EF0061B6A3 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E0000B3092C5EF0061B6A3 /* LoginView.swift */; };
@@ -59,6 +62,9 @@
 		A5462AB93092C5EF0061B6A3 /* AeroEyeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AeroEyeApp.swift; sourceTree = "<group>"; };
 		A5E000013092C5EF0061B6A3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A5E000033092C5EF0061B6A3 /* Machine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Machine.swift; sourceTree = "<group>"; };
+		A5F000013092C5EF0061B6A3 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		A5F000033092C5EF0061B6A3 /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
+		A5F000053092C5EF0061B6A3 /* AppSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSession.swift; sourceTree = "<group>"; };
 		A5E000053092C5EF0061B6A3 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		A5E000073092C5EF0061B6A3 /* CommonComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonComponents.swift; sourceTree = "<group>"; };
 		A5E000093092C5EF0061B6A3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -139,6 +145,7 @@
 			children = (
 				A5462AB93092C5EF0061B6A3 /* AeroEyeApp.swift */,
 				A5E000093092C5EF0061B6A3 /* RootView.swift */,
+				A5F000003092C5EF0061B6A3 /* API */,
 				A5E000233092C5EF0061B6A3 /* Screens */,
 				A5E000223092C5EF0061B6A3 /* Components */,
 				A5E001003092C5EF0061B6A3 /* Streaming */,
@@ -160,6 +167,16 @@
 				A5E000013092C5EF0061B6A3 /* Theme.swift */,
 			);
 			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		A5F000003092C5EF0061B6A3 /* API */ = {
+			isa = PBXGroup;
+			children = (
+				A5F000013092C5EF0061B6A3 /* APIClient.swift */,
+				A5F000033092C5EF0061B6A3 /* APIModels.swift */,
+				A5F000053092C5EF0061B6A3 /* AppSession.swift */,
+			);
+			path = API;
 			sourceTree = "<group>";
 		};
 		A5E001003092C5EF0061B6A3 /* Streaming */ = {
@@ -395,6 +412,9 @@
 				A5E000023092C5EF0061B6A3 /* Theme.swift in Sources */,
 				A5E000043092C5EF0061B6A3 /* Machine.swift in Sources */,
 				A5E000063092C5EF0061B6A3 /* SampleData.swift in Sources */,
+				A5F000023092C5EF0061B6A3 /* APIClient.swift in Sources */,
+				A5F000043092C5EF0061B6A3 /* APIModels.swift in Sources */,
+				A5F000063092C5EF0061B6A3 /* AppSession.swift in Sources */,
 				A5E000083092C5EF0061B6A3 /* CommonComponents.swift in Sources */,
 				A5E0000A3092C5EF0061B6A3 /* RootView.swift in Sources */,
 				A5E0000C3092C5EF0061B6A3 /* LoginView.swift in Sources */,

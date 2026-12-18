@@ -6,33 +6,28 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var isAuthenticated = false
+    @StateObject private var session = AppSession()
 
     var body: some View {
         ZStack {
             AeroTheme.canvas.ignoresSafeArea()
 
-            if isAuthenticated {
-                MainTabView(onSignOut: signOut)
+            if session.isAuthenticated {
+                MainTabView(session: session, onSignOut: signOut)
                     .transition(.opacity)
             } else {
-                LoginView(onSignIn: signIn)
+                LoginView(session: session)
                     .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.3), value: session.isAuthenticated)
         .preferredColorScheme(.light)
         .tint(AeroTheme.ink)
     }
 
-    private func signIn() {
-        withAnimation(.easeInOut(duration: 0.3)) {
-            isAuthenticated = true
-        }
-    }
-
     private func signOut() {
         withAnimation(.easeInOut(duration: 0.25)) {
-            isAuthenticated = false
+            session.signOut()
         }
     }
 }

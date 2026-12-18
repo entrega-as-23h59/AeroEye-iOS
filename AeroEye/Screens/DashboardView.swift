@@ -2,13 +2,15 @@
 //  DashboardView.swift
 //  AeroEye
 //
-//  Fleet overview as an editorial ledger: oversized masthead, a single
-//  instrument strip, and machine rows with health ribbons and telemetry.
+//  Fleet overview as an editorial ledger: oversized masthead, a factory
+//  selector, a single instrument strip, and machine rows with health ribbons
+//  and live telemetry served by the AeroEye API.
 //
 
 import SwiftUI
 
 struct DashboardView: View {
+    @ObservedObject var session: AppSession
     var onSignOut: () -> Void
 
     @State private var query = ""
@@ -16,12 +18,14 @@ struct DashboardView: View {
     @State private var expandedMachineId: String?
     @FocusState private var searchFocused: Bool
 
+    private var machines: [Machine] { session.machines }
+
     private var filteredMachines: [Machine] {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !search.isEmpty else { return SampleData.machines }
-        return SampleData.machines.filter { machine in
+        guard !search.isEmpty else { return machines }
+        return machines.filter { machine in
             machine.name.lowercased().contains(search) ||
-            machine.id.lowercased().contains(search) ||
+            machine.code.lowercased().contains(search) ||
             machine.status.label.lowercased().contains(search)
         }
     }
@@ -35,6 +39,7 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     topBar.padding(.bottom, 28)
                     masthead.padding(.bottom, 22)
+                    factorySelector.padding(.bottom, 16)
                     instrumentStrip.padding(.bottom, 16)
                     searchRow.padding(.bottom, 26)
                     machinesSection.padding(.bottom, 26)
@@ -44,12 +49,15 @@ struct DashboardView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 92)
             }
+            .refreshable {
+                await session.refreshMachines()
+            }
         }
         .alert("Sign out?", isPresented: $showSignOut) {
             Button("Sign Out", role: .destructive) { onSignOut() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("You can sign back in with any credentials.")
+            Text("You will need to sign in again to view the fleet.")
         }
     }
 
@@ -66,7 +74,7 @@ struct DashboardView: View {
 
             Spacer()
 
-            AeroLabel("Ops / 01", size: 8, color: AeroTheme.inkMuted)
+            AeroLabel(operatorLabel, size: 8, color: AeroTheme.inkMuted)
 
             Button { showSignOut = true } label: {
                 Image(systemName: "rectangle.portrait.and.arrow.right")
@@ -91,7 +99,7 @@ struct DashboardView: View {
 
     private var masthead: some View {
         VStack(alignment: .leading, spacing: 12) {
-            AeroLabel("Sector A / Plant 4", size: 9, color: AeroTheme.inkMuted)
+            AeroLabel(factoryHeading, size: 9, color: AeroTheme.inkMuted)
 
             HStack(alignment: .top, spacing: 14) {
                 Text("Fleet")
@@ -102,10 +110,10 @@ struct DashboardView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 5) {
-                        SignalDot(color: AeroTheme.accentDeep, size: 5)
-                        AeroLabel("Live", size: 8.5, color: AeroTheme.ink)
+                        SignalDot(color: session.isLoadingMachines ? AeroTheme.amber : AeroTheme.accentDeep, size: 5)
+                        AeroLabel(session.isLoadingMachines ? "Syncing" : "Live", size: 8.5, color: AeroTheme.ink)
                     }
-                    AeroLabel("5 reporting", size: 8, color: AeroTheme.inkMuted)
+                    AeroLabel("\(machines.count) reporting", size: 8, color: AeroTheme.inkMuted)
                 }
                 .padding(.top, 8)
 
@@ -113,11 +121,12 @@ struct DashboardView: View {
             }
 
             HStack(spacing: 9) {
-                AeroLabel("24 units", size: 8.5, color: AeroTheme.inkSoft)
+                AeroLabel("\(machines.count) units", size: 8.5, color: AeroTheme.inkSoft)
                 metaDot
-                AeroLabel("2 alerts", size: 8.5, color: AeroTheme.signal)
+                AeroLabel("\(alertCount) alerts", size: 8.5,
+                          color: alertCount > 0 ? AeroTheme.signal : AeroTheme.inkSoft)
                 metaDot
-                AeroLabel("98% uptime", size: 8.5, color: AeroTheme.inkSoft)
+                AeroLabel("\(uptimeText) uptime", size: 8.5, color: AeroTheme.inkSoft)
             }
         }
     }
@@ -129,11 +138,83 @@ struct DashboardView: View {
             .rotationEffect(.degrees(45))
     }
 
+    // MARK: - Factory selector
+
+    private var factorySelector: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                AeroLabel("Factory", size: 8, color: AeroTheme.inkMuted)
+                Spacer()
+                if session.isLoadingFactories {
+                    AeroLabel("Loading", size: 8, color: AeroTheme.inkMuted)
+                }
+            }
+
+            if let error = session.factoriesError {
+                errorPanel(title: "Could not load factories", message: error) {
+                    Task { await session.loadFactories() }
+                }
+            } else {
+                factoryMenu
+            }
+        }
+    }
+
+    private var factoryMenu: some View {
+        Menu {
+            ForEach(session.factories) { factory in
+                Button {
+                    Task { await session.selectFactory(factory) }
+                } label: {
+                    if factory.id == session.selectedFactory?.id {
+                        Label(factory.name, systemImage: "checkmark")
+                    } else {
+                        Text(factory.name)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "building.2")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(AeroTheme.ink)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(session.selectedFactory?.name ?? "Select a factory")
+                        .font(AeroType.text(14))
+                        .foregroundColor(session.selectedFactory == nil ? AeroTheme.inkMuted : AeroTheme.ink)
+                        .lineLimit(1)
+
+                    if let subtitle = session.selectedFactory?.subtitle {
+                        AeroLabel(subtitle, size: 7.5, color: AeroTheme.inkMuted)
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(AeroTheme.inkMuted)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 50)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .aeroPanel(radius: 6, fill: AeroTheme.surfaceHigh)
+        }
+        .disabled(session.factories.isEmpty || session.isLoadingFactories)
+        .opacity(session.factories.isEmpty ? 0.6 : 1)
+        .accessibilityLabel("Factory")
+        .accessibilityValue(session.selectedFactory?.name ?? "None")
+    }
+
     // MARK: - Instrument strip
 
     private var instrumentStrip: some View {
         HStack(spacing: 0) {
-            TickDial(progress: 0.98, value: "98", caption: "Uptime", size: 116)
+            TickDial(progress: session.uptimeFraction,
+                     value: "\(Int((session.uptimeFraction * 100).rounded()))",
+                     caption: "Uptime", size: 116)
                 .padding(.trailing, 16)
                 .padding(.vertical, 2)
 
@@ -143,11 +224,15 @@ struct DashboardView: View {
                 .padding(.vertical, 10)
 
             VStack(alignment: .leading, spacing: 12) {
-                instrumentCell(label: "Units monitored", value: "24",
-                               note: "5 reporting", tint: AeroTheme.ink)
+                instrumentCell(label: "Units monitored",
+                               value: String(format: "%02d", machines.count),
+                               note: "\(machines.count) reporting",
+                               tint: AeroTheme.ink)
                 Hairline()
-                instrumentCell(label: "Active alerts", value: "02",
-                               note: "2 need action", tint: AeroTheme.signal)
+                instrumentCell(label: "Active alerts",
+                               value: String(format: "%02d", alertCount),
+                               note: alertNote,
+                               tint: alertCount > 0 ? AeroTheme.signal : AeroTheme.inkSoft)
             }
             .padding(.leading, 16)
 
@@ -223,12 +308,30 @@ struct DashboardView: View {
                 Text("Machines")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(AeroTheme.ink)
+
+                if session.isLoadingMachines && !machines.isEmpty {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: AeroTheme.inkMuted))
+                        .scaleEffect(0.55)
+                        .frame(width: 14, height: 14)
+                }
+
                 Spacer()
                 AeroLabel(machineCountText, size: 8, color: AeroTheme.inkMuted)
             }
 
-            if filteredMachines.isEmpty {
-                emptyState
+            if let error = session.machinesError {
+                errorPanel(title: "Could not load machines", message: error) {
+                    Task { await session.refreshMachines() }
+                }
+            } else if session.isLoadingMachines && machines.isEmpty {
+                loadingState
+            } else if filteredMachines.isEmpty {
+                if machines.isEmpty {
+                    emptyFactoryState
+                } else {
+                    emptyState
+                }
             } else {
                 VStack(spacing: 0) {
                     ForEach(filteredMachines) { machine in
@@ -243,10 +346,41 @@ struct DashboardView: View {
 
     private var machineCountText: String {
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "5 of 24"
+            return "\(machines.count) total"
         }
         let count = filteredMachines.count
         return "\(count) result\(count == 1 ? "" : "s")"
+    }
+
+    private var loadingState: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+                .progressViewStyle(CircularProgressViewStyle(tint: AeroTheme.ink))
+            AeroLabel("Loading machines", size: 9, color: AeroTheme.inkSoft)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 34)
+        .aeroPanel(radius: 10, fill: AeroTheme.surface)
+    }
+
+    private var emptyFactoryState: some View {
+        VStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(AeroTheme.ruleStrong, lineWidth: 1)
+                    .frame(width: 46, height: 46)
+                Image(systemName: "gearshape")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundColor(AeroTheme.inkMuted)
+            }
+            AeroLabel("No machines", size: 9, color: AeroTheme.inkSoft)
+            Text("This factory has no machines registered yet.")
+                .font(.system(size: 11.5))
+                .foregroundColor(AeroTheme.inkMuted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 34)
+        .aeroPanel(radius: 10, fill: AeroTheme.surface)
     }
 
     private var emptyState: some View {
@@ -260,7 +394,7 @@ struct DashboardView: View {
                     .foregroundColor(AeroTheme.inkMuted)
             }
             AeroLabel("No machines found", size: 9, color: AeroTheme.inkSoft)
-            Text("Try a different name, ID or status.")
+            Text("Try a different name, code or status.")
                 .font(.system(size: 11.5))
                 .foregroundColor(AeroTheme.inkMuted)
         }
@@ -269,12 +403,54 @@ struct DashboardView: View {
         .aeroPanel(radius: 10, fill: AeroTheme.surface)
     }
 
+    private func errorPanel(title: String, message: String, retry: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 10) {
+                Rectangle()
+                    .fill(AeroTheme.signal)
+                    .frame(width: 2, height: 30)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    AeroLabel(title, size: 8.5, color: AeroTheme.signal)
+                    Text(message)
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundColor(AeroTheme.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Button(action: retry) {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 10, weight: .bold))
+                    Text("Retry")
+                        .font(AeroType.label(9))
+                        .tracking(1.4)
+                }
+                .foregroundColor(AeroTheme.ink)
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(AeroTheme.surfaceHigh)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .stroke(AeroTheme.rule, lineWidth: 1)
+                )
+            }
+            .buttonStyle(PressableButtonStyle())
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .aeroPanel(radius: 10, fill: AeroTheme.surface)
+    }
+
     // MARK: - Machine row
 
     @ViewBuilder
     private func machineRow(_ machine: Machine) -> some View {
         let tint = statusTint(machine.status)
-        let expandable = !machine.status.isNormal
         let expanded = expandedMachineId == machine.id
 
         VStack(spacing: 0) {
@@ -287,36 +463,30 @@ struct DashboardView: View {
                         .foregroundColor(AeroTheme.ink)
                         .lineLimit(1)
 
-                    secondLine(machine, tint: tint, expanded: expanded, expandable: expandable)
+                    secondLine(machine, tint: tint, expanded: expanded)
                 }
 
-                VStack(alignment: .trailing, spacing: 6) {
-                    Text(operationalText(machine))
-                        .font(AeroType.number(10))
-                        .foregroundColor(AeroTheme.inkSoft)
+                Spacer(minLength: 4)
 
-                    TelemetryBars(values: machine.trend, tint: tint)
-                        .frame(width: 54, height: 16)
-                }
+                readingsColumn(machine, tint: tint)
             }
             .padding(.horizontal, 14)
             .padding(.top, 13)
             .padding(.bottom, 12)
             .contentShape(Rectangle())
             .onTapGesture {
-                guard expandable else { return }
                 withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
                     expandedMachineId = expanded ? nil : machine.id
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(machine.name), \(machine.status.label)")
-            .accessibilityAddTraits(expandable ? .isButton : [])
-            .accessibilityHint(expandable ? "Shows machine details" : "")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Shows machine details")
 
             healthRibbon(machine, tint: tint)
 
-            if expandable && expanded {
+            if expanded {
                 machineDetails(machine, tint: tint)
                     .transition(.opacity)
             }
@@ -324,25 +494,52 @@ struct DashboardView: View {
         .background(AeroTheme.surface)
     }
 
-    private func secondLine(_ machine: Machine, tint: Color, expanded: Bool, expandable: Bool) -> some View {
+    private func readingsColumn(_ machine: Machine, tint: Color) -> some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            readingPill(symbol: "thermometer",
+                        value: "\(Machine.reading(machine.currentTemperature))°C",
+                        exceeded: machine.isTemperatureExceeded,
+                        tint: tint)
+            readingPill(symbol: "speaker.wave.2",
+                        value: "\(Machine.reading(machine.currentNoise)) dB",
+                        exceeded: machine.isNoiseExceeded,
+                        tint: tint)
+        }
+    }
+
+    private func readingPill(symbol: String, value: String, exceeded: Bool, tint: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .font(.system(size: 8, weight: .semibold))
+            Text(value)
+                .font(AeroType.number(10.5))
+        }
+        .foregroundColor(exceeded ? tint : AeroTheme.inkSoft)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 2)
+        .background(
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(exceeded ? tint.opacity(0.12) : Color.clear)
+        )
+    }
+
+    private func secondLine(_ machine: Machine, tint: Color, expanded: Bool) -> some View {
         HStack(spacing: 6) {
-            AeroLabel(machine.id, size: 8.5, color: AeroTheme.inkMuted)
+            AeroLabel(machine.code, size: 8.5, color: AeroTheme.inkMuted)
             metaDot
 
             if let detail = statusDetail(machine.status) {
                 AeroLabel(detail, size: 8.5, color: tint)
             } else {
-                AeroLabel(primaryMetricText(machine), size: 8.5, color: AeroTheme.inkSoft)
+                AeroLabel(limitText(machine), size: 8.5, color: AeroTheme.inkSoft)
             }
 
             Spacer(minLength: 0)
 
-            if expandable {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .bold))
-                    .foregroundColor(tint)
-                    .rotationEffect(.degrees(expanded ? 180 : 0))
-            }
+            Image(systemName: "chevron.down")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundColor(machine.status.isNormal ? AeroTheme.inkMuted : tint)
+                .rotationEffect(.degrees(expanded ? 180 : 0))
         }
     }
 
@@ -374,7 +571,7 @@ struct DashboardView: View {
                     .fill(AeroTheme.rule.opacity(0.4))
                 Rectangle()
                     .fill(tint)
-                    .frame(width: geo.size.width * CGFloat((machine.operational ?? 0) / 100))
+                    .frame(width: geo.size.width * CGFloat(min(max((machine.operational ?? 0) / 100, 0), 1)))
             }
         }
         .frame(height: 2)
@@ -403,11 +600,12 @@ struct DashboardView: View {
 
             HStack(alignment: .top, spacing: 10) {
                 Rectangle()
-                    .fill(AeroTheme.accent)
+                    .fill(machine.status.isNormal ? AeroTheme.ruleStrong : AeroTheme.accent)
                     .frame(width: 2, height: 34)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    AeroLabel("Recommended action", size: 8, color: AeroTheme.accentDeep)
+                    AeroLabel("Recommended action", size: 8,
+                              color: machine.status.isNormal ? AeroTheme.inkMuted : AeroTheme.accentDeep)
                     Text(machine.recommendation)
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundColor(AeroTheme.inkSoft)
@@ -433,7 +631,7 @@ struct DashboardView: View {
         VStack(spacing: 10) {
             Hairline()
             HStack {
-                AeroLabel("Telemetry · demo data", size: 8, color: AeroTheme.inkMuted)
+                AeroLabel("Telemetry · api.redylab.dpdns.org", size: 8, color: AeroTheme.inkMuted)
                 Spacer()
                 AeroLabel("v1.0", size: 8, color: AeroTheme.inkMuted)
             }
@@ -442,14 +640,35 @@ struct DashboardView: View {
 
     // MARK: - Helpers
 
-    private func operationalText(_ machine: Machine) -> String {
-        guard let operational = machine.operational else { return "—" }
-        return String(format: "%.1f%%", operational)
+    private var alertCount: Int { session.activeAlertCount }
+
+    private var uptimeText: String {
+        "\(Int((session.uptimeFraction * 100).rounded()))%"
     }
 
-    private func primaryMetricText(_ machine: Machine) -> String {
-        guard let metric = machine.metrics.first else { return "—" }
-        return "\(metric.label) \(metric.value)"
+    private var alertNote: String {
+        switch alertCount {
+        case 0: return "All within limits"
+        case 1: return "1 needs action"
+        default: return "\(alertCount) need action"
+        }
+    }
+
+    private var operatorLabel: String {
+        guard let name = session.user?.name, !name.isEmpty else { return "Ops / 01" }
+        return "Op / \(name)"
+    }
+
+    private var factoryHeading: String {
+        guard let factory = session.selectedFactory else { return "No factory selected" }
+        if let location = factory.location, !location.isEmpty {
+            return "\(factory.name) / \(location)"
+        }
+        return factory.name
+    }
+
+    private func limitText(_ machine: Machine) -> String {
+        "Limit \(Machine.reading(machine.maxTemperature))°C · \(Machine.reading(machine.maxNoise)) dB"
     }
 
     private func statusDetail(_ status: MachineStatus) -> String? {
@@ -470,5 +689,7 @@ struct DashboardView: View {
 }
 
 struct DashboardView_Previews: PreviewProvider {
-    static var previews: some View { DashboardView(onSignOut: {}) }
+    static var previews: some View {
+        DashboardView(session: AppSession.preview(), onSignOut: {})
+    }
 }
